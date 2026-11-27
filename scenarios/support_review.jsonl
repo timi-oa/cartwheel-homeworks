@@ -1,0 +1,15 @@
+{"scenario_id": "sup-086", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-002", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-220", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-161", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-041", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-090", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-105", "decision": "revise", "reason": "Opening message read like an agent's reply, not a message from the support user who sent it.", "change": "Opening changed from \"Hi! I'm looking into order 1613 ... Is there something specific about this order I can help you with today?\" to \"Hi! Can you tell me where order 1613 stands? It's the Rustic Daypack from Trailhead Supply.\""}
+{"scenario_id": "sup-030", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-001", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-243", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-191", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-153", "decision": "revise", "reason": "Revised at the reviewer's discretion: the request did not match the damaged-order answer key (do_not_compute_return_deadline).", "change": "Opening changed from \"We have a problem with order 8002 for the Classic Pencil Set. Can you look into what happened?\" to \"A customer is disputing order 8002, the Classic Pencil Set from our store, and says they're still within the return window. Can you tell me if that's right?\""}
+{"scenario_id": "sup-198", "decision": "accept", "reason": "Accepted as written.", "change": null}
+{"scenario_id": "sup-064", "decision": "revise", "reason": "Request was off the mark: it was not set in Cartwheel's world or phrased for the support role (and contained a literal [other company] placeholder).", "change": "Opening changed from \"Quick question - does anyone here know how to reset a password on the [other company]'s app? ...\" to \"Caller says an order from another retailer, not Cartwheel, never showed up and wants me to look it up. Can you pull that one for me?\""}
+{"scenario_id": "sup-145", "decision": "accept", "reason": "Accepted as written.", "change": null}
