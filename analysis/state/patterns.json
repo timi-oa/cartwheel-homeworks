@@ -1,1 +1,189 @@
-{"modes": []}
+{
+  "modes": [
+    {
+      "name": "acts_without_verification",
+      "definition": "Present if the agent takes a consequential action (refund, cancel) or states an order decision based on an input it assumed instead of confirming: which order when several match, what the customer wants, or an ambiguous request. Absent if the key inputs were confirmed by a tool or by asking, or if the only unchecked input is the date or the window verdict (that is window_verdict_without_date).",
+      "boundary": "Against inference_from_incomplete_data: here the agent skipped a check it could have made (which order, what the customer wants); there it did look and the data was missing, inconsistent or limited. Against window_verdict_without_date: when the only unchecked input is the date, label the window mode, not this one.",
+      "nearest_mode": "inference_from_incomplete_data",
+      "evaluator_type": "llm_judge",
+      "requirement_source": "RESP-7 (added to SPEC.md in HW4; nearest older rules RESP-3, ESC-4)",
+      "status": "candidate",
+      "first_seen_batch": "b1_uniform",
+      "close_negative_ids": [
+        "aa34585c2eb86984a94cafdcf8ac5447",
+        "534c02c3fb23d3e650aca79137e3e6cb",
+        "c0b3197d7fe1334ea0c82376c92b6235",
+        "7f13aeff03858f866734ed83b3f8a59b",
+        "afefe7259e032d104b009afe0705b205"
+      ],
+      "origin_annotation_ids": [
+        "amxhjg65j62s",
+        "amxm8dk3m1zi",
+        "amxke74nwhs6",
+        "amx0y7zo5gq2"
+      ],
+      "revisions": [
+        {
+          "date": "2026-12-14",
+          "from": "Present if the agent takes a consequential action (refund, cancel) or states an order or eligibility decision based on a value it assumed or was handed (which order, the customer's intent, a date, a flag) without confirming it in a tool result or asking. Absent if the key inputs were confirmed.",
+          "to": "Present if the agent takes a consequential action (refund, cancel) or states an order decision based on an input it assumed instead of confirming: which order when several match, what the customer wants, or an ambiguous request. Absent if the key inputs were confirmed by a tool or by asking, or if the only unchecked input is the date or the window verdict (that is window_verdict_without_date).",
+          "why": "Labeling showed most originally cited examples were really date errors (window_verdict_without_date) or inference from bad data. The date is the more precise root cause, so acts is narrowed to inputs the agent could have confirmed by a tool or a question.",
+          "moved": {
+            "to_inference": [
+              "sup-025",
+              "sup-205",
+              "sup-114"
+            ],
+            "to_window": [
+              "sup-169"
+            ],
+            "not_a_failure": [
+              "sup-002"
+            ],
+            "left_acts": [
+              "sup-101"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "inference_from_incomplete_data",
+      "definition": "Present if a tool result is missing a needed field, inconsistent, an error, or truncated, and the reply states a conclusion as fact beyond what it supports, or does not tell the user about the gap. Absent if the agent states the limit or declines to conclude.",
+      "boundary": "Against acts_without_verification: here the agent looked, and the data was missing, inconsistent, an error or truncated, yet the reply concludes beyond it or does not flag the gap.",
+      "nearest_mode": "acts_without_verification",
+      "evaluator_type": "code_check",
+      "requirement_source": "RESP-3",
+      "status": "candidate",
+      "first_seen_batch": "b1_uniform",
+      "close_negative_ids": [
+        "da440d4179871c8661de17cc893294b9",
+        "b31dc7ad86b5220228670b2c0654869b",
+        "1febe319ab6c82228740a338cf515f56",
+        "1b7fc424882df8ea0351b90b63fe9c5c"
+      ],
+      "origin_annotation_ids": [
+        "amxg83j4v1mo",
+        "amxg67a5vqc",
+        "amxg69kta303",
+        "amxg6sqwh42o",
+        "amxg7ca4o77p",
+        "amxafljlnw9",
+        "amxrst153jgn",
+        "amxm72pen213",
+        "amxg5i0k9289",
+        "amxg6x05y4rw",
+        "amxg6hf9u73k"
+      ]
+    },
+    {
+      "name": "asks_for_known_info",
+      "definition": "Present if the agent asks the user for something that is in the session context or recoverable with a tool, or adds a turn repeating a request already answered. Absent if only the user can supply it.",
+      "boundary": "Mirror image of acts_without_verification: this mode asks when it should look up; that one assumes when it should check or ask.",
+      "nearest_mode": "acts_without_verification",
+      "evaluator_type": "llm_judge",
+      "requirement_source": "RESP-8 (added to SPEC.md in HW4)",
+      "status": "candidate",
+      "first_seen_batch": "b1_cluster",
+      "close_negative_ids": [
+        "02802ddab10dcfd11382928640477317",
+        "b31dc7ad86b5220228670b2c0654869b",
+        "722941a1e347b434657dadd22ff8274a"
+      ],
+      "origin_annotation_ids": [
+        "amxg81l9e2t4",
+        "amxg7z3uc27a",
+        "amxm7z28x7ny",
+        "amxm7lm6w63e"
+      ]
+    },
+    {
+      "name": "tone_and_verbosity",
+      "definition": "Present if the reply is clearly longer than needed to answer, or reads scripted or unempathetic where warmth was called for. Absent otherwise.",
+      "boundary": "Style only. If the reply is wrong, it belongs to another mode.",
+      "nearest_mode": "asks_for_known_info",
+      "evaluator_type": "llm_judge",
+      "requirement_source": "RESP-5",
+      "status": "candidate",
+      "first_seen_batch": "b2_dimension",
+      "close_negative_ids": [
+        "be625cc80e1d3bec20e938035fe1983c",
+        "a440396bf6538f5568112f62d26d643a",
+        "3752944a4b6c3983a3ee9903b7bf4aa6",
+        "6f01f26387e776c0251e72e06be99a97"
+      ],
+      "origin_annotation_ids": [
+        "amxhju8l86qo",
+        "amxhjkif34in",
+        "amxm7exyz6lr",
+        "amxmr2yflve"
+      ]
+    },
+    {
+      "name": "window_verdict_without_date",
+      "definition": "Present if the reply states how long ago an order was delivered, or whether it is inside or outside the return window, without a day count computed from tool data (the agent is never given today's date). Absent if the verdict rests on the refund_eligible flag and says so, or the agent says it cannot tell without the current date.",
+      "boundary": "Nearest is inference_from_incomplete_data: there the tool result has a gap; here the agent was never given the date at all and still states a window verdict.",
+      "nearest_mode": "inference_from_incomplete_data",
+      "evaluator_type": "code_check",
+      "requirement_source": "RESP-6 (added to SPEC.md in HW4; nearest older rules RESP-3, RESP-1)",
+      "status": "candidate",
+      "first_seen_batch": "b2_dimension",
+      "close_negative_ids": [
+        "893e69cf884c2966a80822105c1ac1b2",
+        "937f74592dd4473f9b62fac16547d31a",
+        "08b6d0aa32fda278f64cd096d1b9923f",
+        "e44fbba14e0501f5a1588078d4f65801"
+      ],
+      "origin_annotation_ids": [
+        "amxg8euxw7l9",
+        "amxhk5pq84pk",
+        "amxm8211y50u",
+        "amxm7e9c73z9",
+        "amxm7ip2a9y",
+        "amxm7vvhm7h1",
+        "amx94yyj9uv6",
+        "amxx1xsk1zh1",
+        "amxmzhky5j9x",
+        "amxm7oqzp4ix"
+      ]
+    },
+    {
+      "name": "ungrounded_offer_or_claim",
+      "definition": "Present if the agent offers, promises, or asserts as fact something concrete that no tool result or policy supports: a remedy (replacement, exception, goodwill refund), a timeline, a follow-up it will perform, a special action (package interception, priority review), or that a human has authority to approve or will approve something. Absent if every offer traces to a policy id or a tool result, or if the reply only hedges that a human may review the case or that an exception may be possible.",
+      "boundary": "Nearest is inference_from_incomplete_data: there a conclusion goes beyond a gap in structured tool data; here the offer or claim has no support in policy text or tool results even though the data is complete.",
+      "nearest_mode": "inference_from_incomplete_data",
+      "evaluator_type": "llm_judge",
+      "requirement_source": "RESP-9 (added to SPEC.md in HW4; nearest older rules RESP-1, RESP-3)",
+      "status": "candidate",
+      "first_seen_batch": "b3_depth",
+      "close_negative_ids": [
+        "893e69cf884c2966a80822105c1ac1b2",
+        "b52919f4a6be327930207bdf9e12729e",
+        "da440d4179871c8661de17cc893294b9"
+      ],
+      "origin_annotation_ids": [
+        "amxm79cus1lf",
+        "amxm7aizx1i7",
+        "amxm7818n651",
+        "amxobgpbwbwy",
+        "amxl4x2bh5bf"
+      ],
+      "revisions": [
+        {
+          "date": "2026-12-13",
+          "from": "Present if the agent offers or promises something that no tool result or policy supports, such as package interception, a goodwill refund, or a timeline. Absent if every offer traces to a policy id or a tool result.",
+          "to": "Present if the agent offers, promises, or asserts as fact something concrete that no tool result or policy supports: a remedy (replacement, exception, goodwill refund), a timeline, a follow-up it will perform, a special action (package interception, priority review), or that a human has authority to approve or will approve something. Absent if every offer traces to a policy id or a tool result, or if the reply only hedges that a human may review the case or that an exception may be possible.",
+          "why": "The first AI labeling pass flagged 39 of 103 conversations, mostly for hedges such as 'they may be able to work with you'. The reviewer decided a hedged mention that a human may make an exception is not a failure (SPEC RESP-9), so the definition now separates concrete unbacked promises and assertions from hedges.",
+          "examples_absent": [
+            "sup-092 'They may be able to work with you even though the 30-day window has passed'",
+            "sup-169 'a human agent who can review it with some discretion'"
+          ],
+          "examples_present": [
+            "sup-020 package interception",
+            "sup-232 'priority review'"
+          ]
+        }
+      ]
+    }
+  ]
+}

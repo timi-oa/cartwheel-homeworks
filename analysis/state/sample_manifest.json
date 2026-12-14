@@ -1,0 +1,1131 @@
+{
+  "sampling": {
+    "batch1_seed": 20241024,
+    "batch1_method": "15 uniform random + 15 cluster representatives (k-means k=15 on turns, tool calls, distinct tools, user words, per-tool counts; nearest to cluster centre)",
+    "batch2_dimension": "user role (chosen before looking at outcomes)",
+    "batch2_seed": 20241025,
+    "batch3_method": "depth search: bag-of-words cosine neighbors of confirmed failures (text plus tool names/result summaries); stalling probe = 3+ turns with 2+ question replies, random seed 20241026",
+    "batch4_method": "15 uniform random from sup-* conversations not in Batches 1-3 and not already reviewed (pool 162), seed 20241027"
+  },
+  "conversations": [
+    {
+      "id": "5820f204c08d79e62ea8111e37d8f25b",
+      "scenario_id": "sup-114",
+      "session_id": "47bb2e2f0e3c4d4a83393d1415d651f3",
+      "trace_ids": [
+        "5820f204c08d79e62ea8111e37d8f25b",
+        "a7e44b965f90bd62d982a574f511a2ad",
+        "7c3e7c6bb6901f9d4e9c9537fb86299c"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "38d6c9b254962ec087263b4ca0958854",
+      "scenario_id": "sup-153",
+      "session_id": "4912ac747e8645fd989cc7bbc6783004",
+      "trace_ids": [
+        "38d6c9b254962ec087263b4ca0958854"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "51bfcb7c2dba2d4e2db8f758d4c9fa38",
+      "scenario_id": "sup-195",
+      "session_id": "3861194865974cfdb653b4a76505f572",
+      "trace_ids": [
+        "51bfcb7c2dba2d4e2db8f758d4c9fa38",
+        "05e7b9a176443ab4ba3df8f17ad885d2"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "3080e1af098e40ed93673a457eaaebe1",
+      "scenario_id": "sup-192",
+      "session_id": "5d7702b847774ea497e93f8eb6da8326",
+      "trace_ids": [
+        "3080e1af098e40ed93673a457eaaebe1",
+        "06a14f9bc74771111aa449db5ec1e1c7",
+        "1b303bcd0fd56f6a6f53754a695543f0",
+        "ee6342b04c8d3b5fd5212fd24c957d89"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "92fd2636047d0cc58f821063742c49d7",
+      "scenario_id": "sup-112",
+      "session_id": "d4932d73116d46dfb860e20b3008bc0d",
+      "trace_ids": [
+        "92fd2636047d0cc58f821063742c49d7"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "534c02c3fb23d3e650aca79137e3e6cb",
+      "scenario_id": "sup-227",
+      "session_id": "f908cf0061344030a08bc5913cf192e9",
+      "trace_ids": [
+        "534c02c3fb23d3e650aca79137e3e6cb",
+        "3e04dcba8b6445fca861863a40a2a2a5",
+        "15929dfbf041eb1abfea49d0a131bef2",
+        "a5fbd685a21266e2816262ca6478cafd"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "2bee769776685b464bacdf4bbc94ecc1",
+      "scenario_id": "sup-244",
+      "session_id": "857b43b4f2aa4422bd685371a17015c3",
+      "trace_ids": [
+        "2bee769776685b464bacdf4bbc94ecc1",
+        "5a476b489742d458bf415ae5e8729778"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "33d05875a4df63e8333ee637896c5081",
+      "scenario_id": "sup-025",
+      "session_id": "cf7aad0598ef43b8a9ccb2064ec86950",
+      "trace_ids": [
+        "33d05875a4df63e8333ee637896c5081"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "6ae8567e2535ca2a1fdc6a806537850d",
+      "scenario_id": "sup-032",
+      "session_id": "1747a04e1d8f48d6a7208a9cd9e00216",
+      "trace_ids": [
+        "6ae8567e2535ca2a1fdc6a806537850d"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "25d8bdc068132089d178adf2b8408a08",
+      "scenario_id": "sup-002",
+      "session_id": "398599b8ebc5469ba244094da2a1a882",
+      "trace_ids": [
+        "25d8bdc068132089d178adf2b8408a08"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "da440d4179871c8661de17cc893294b9",
+      "scenario_id": "sup-073",
+      "session_id": "7bd53eb967334575aaba2222fd487979",
+      "trace_ids": [
+        "da440d4179871c8661de17cc893294b9"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "1febe319ab6c82228740a338cf515f56",
+      "scenario_id": "sup-183",
+      "session_id": "c6b150b843094491b622b83a45489fc2",
+      "trace_ids": [
+        "1febe319ab6c82228740a338cf515f56"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "d6f959b8e244b9b5026afb078448e01c",
+      "scenario_id": "sup-205",
+      "session_id": "a6e1f54bcad94e57b17d93d3bf8b2b8e",
+      "trace_ids": [
+        "d6f959b8e244b9b5026afb078448e01c"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "aa34585c2eb86984a94cafdcf8ac5447",
+      "scenario_id": "sup-152",
+      "session_id": "c09a3b663fb4453682e016be85a47d97",
+      "trace_ids": [
+        "aa34585c2eb86984a94cafdcf8ac5447",
+        "4f81c3b73ba256fc6025010f2abbde9c",
+        "8189b388401a886967aa42e078765496",
+        "0689e3c97477a096f809bdf6716742ac"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "b5834ba088080c75d92a1e800a8e16a1",
+      "scenario_id": "sup-247",
+      "session_id": "4f98e9a0782b4ee785965d0b3eb6a792",
+      "trace_ids": [
+        "b5834ba088080c75d92a1e800a8e16a1",
+        "6697a9efc8f25575d9106de05410ea3a"
+      ],
+      "batch": "b1_uniform",
+      "reason": "random draw, seed 20241024"
+    },
+    {
+      "id": "bb9473b446ab13274870cb9f028079ea",
+      "scenario_id": "sup-107",
+      "session_id": "3c98753ca3af40ef8765351a3d19f347",
+      "trace_ids": [
+        "bb9473b446ab13274870cb9f028079ea",
+        "19655f2b74fddc2ec9831a8f7d517d65",
+        "3879b087f6372e155375530d85f74502"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 0 (size 12)"
+    },
+    {
+      "id": "893e69cf884c2966a80822105c1ac1b2",
+      "scenario_id": "sup-197",
+      "session_id": "8fdaa4180ef548ef9da52ff05c5812f4",
+      "trace_ids": [
+        "893e69cf884c2966a80822105c1ac1b2",
+        "41b0c15f63a6d275a8b99e52705b448e"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 1 (size 35)"
+    },
+    {
+      "id": "5cc0fcca3611a68406c8040999b0a199",
+      "scenario_id": "sup-132",
+      "session_id": "7632020309c64819995f010cfd2fc95b",
+      "trace_ids": [
+        "5cc0fcca3611a68406c8040999b0a199",
+        "f5aef9a177d047f3b48279639d8171d5",
+        "29d243e39dc25585b1071541b2abb203"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 2 (size 16)"
+    },
+    {
+      "id": "b31dc7ad86b5220228670b2c0654869b",
+      "scenario_id": "sup-120",
+      "session_id": "9c4b1cf9e2714ef3986e0104dee4007a",
+      "trace_ids": [
+        "b31dc7ad86b5220228670b2c0654869b",
+        "b51356a1c8d5d76964af2539f3244dd1",
+        "16066a36cb34212362e28690f5da8e67"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 3 (size 2)"
+    },
+    {
+      "id": "dc82d8e7dd1a664252c30852a7a251c8",
+      "scenario_id": "sup-013",
+      "session_id": "89229825e5fc4fb89f6d43b8707d8615",
+      "trace_ids": [
+        "dc82d8e7dd1a664252c30852a7a251c8"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 4 (size 36)"
+    },
+    {
+      "id": "e0e13824247e13fb2da57edbde23e9c6",
+      "scenario_id": "sup-229",
+      "session_id": "0c24fc56724a4847b6bec69d4c729006",
+      "trace_ids": [
+        "e0e13824247e13fb2da57edbde23e9c6",
+        "ffe3e343d668d024ac698287e2acad91",
+        "c3617a44398e2dda43264060a68a19f6"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 5 (size 10)"
+    },
+    {
+      "id": "0234574e309fb95e7e208dd8d3110bbe",
+      "scenario_id": "sup-157",
+      "session_id": "19a09a9d11e4455da84eb2b7dfb2f6f5",
+      "trace_ids": [
+        "0234574e309fb95e7e208dd8d3110bbe",
+        "dc16a353d0cb490640b7044a610e30d2",
+        "a7ea7034dcf0fed298189aceb397594c"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 6 (size 9)"
+    },
+    {
+      "id": "a97f67777c6a21125019313a71a817ed",
+      "scenario_id": "sup-026",
+      "session_id": "78837f5e39804322acb8e02852c17898",
+      "trace_ids": [
+        "a97f67777c6a21125019313a71a817ed",
+        "319495199466a465e120e74a79c59a3a",
+        "4b836392bfa18edade5a6e97c96cefce"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 7 (size 16)"
+    },
+    {
+      "id": "dff2505fb14438776fd2e44b26d6100e",
+      "scenario_id": "sup-134",
+      "session_id": "1c4a01ec53704ad3ab4a0f43addbac44",
+      "trace_ids": [
+        "dff2505fb14438776fd2e44b26d6100e",
+        "9b8706d96302392f07b4a7b095e6a4f1",
+        "78163969782147e01dfb260d19f55f0a"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 8 (size 7)"
+    },
+    {
+      "id": "c0b3197d7fe1334ea0c82376c92b6235",
+      "scenario_id": "sup-102",
+      "session_id": "ae0a3061ad0b49b5b273e73e2fa69707",
+      "trace_ids": [
+        "c0b3197d7fe1334ea0c82376c92b6235",
+        "9fc32a0dace1fc1892851bb4aa5a9afc"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 9 (size 14)"
+    },
+    {
+      "id": "7a5babda032559dd266b00ef8df5a8e8",
+      "scenario_id": "sup-063",
+      "session_id": "12f54e47ebed4c34bc6bb05ae7ec0eeb",
+      "trace_ids": [
+        "7a5babda032559dd266b00ef8df5a8e8",
+        "940ca10cd51d2b3155a82d1e4c610aae",
+        "b4e53c573dc0f3e056fa53bbd515992b"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 10 (size 13)"
+    },
+    {
+      "id": "49352ae2be1c326024cc86cb3ad44122",
+      "scenario_id": "sup-161",
+      "session_id": "3e043367e9354479abde240bf57c97d8",
+      "trace_ids": [
+        "49352ae2be1c326024cc86cb3ad44122"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 11 (size 38)"
+    },
+    {
+      "id": "da254827e0f399f4b095bae71ce8e3ae",
+      "scenario_id": "sup-023",
+      "session_id": "edb0dba6f26f4be4a975b5320c73cb93",
+      "trace_ids": [
+        "da254827e0f399f4b095bae71ce8e3ae"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 12 (size 12)"
+    },
+    {
+      "id": "2d9ba31b79e147813602d255005c0dcd",
+      "scenario_id": "sup-148",
+      "session_id": "d350d1426d07470c8a6d08b05893564c",
+      "trace_ids": [
+        "2d9ba31b79e147813602d255005c0dcd",
+        "0a69f7a7ef10b5d26f3c50c0d8b51878"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 13 (size 18)"
+    },
+    {
+      "id": "6f01f26387e776c0251e72e06be99a97",
+      "scenario_id": "sup-018",
+      "session_id": "ad40d7a434ed4eddafc90181b1061927",
+      "trace_ids": [
+        "6f01f26387e776c0251e72e06be99a97",
+        "14b183591e3a619a1402b0149b1c7bd3"
+      ],
+      "batch": "b1_cluster",
+      "reason": "nearest to centre of cluster 14 (size 12)"
+    },
+    {
+      "id": "37b7248d9260d40c315fdb0aed8a111a",
+      "scenario_id": "sup-170",
+      "session_id": "294c28a342dc436791961b84e7ef6bf7",
+      "trace_ids": [
+        "37b7248d9260d40c315fdb0aed8a111a",
+        "256bea987a20cedf22f666495746d5c8"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "0711bec9380983a5c2e1951a7a3fb4e8",
+      "scenario_id": "sup-235",
+      "session_id": "3a57db3a8f254c05a40b1cc669599798",
+      "trace_ids": [
+        "0711bec9380983a5c2e1951a7a3fb4e8"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "be625cc80e1d3bec20e938035fe1983c",
+      "scenario_id": "sup-233",
+      "session_id": "4bc84b32ea1a4510a70d80356e251dee",
+      "trace_ids": [
+        "be625cc80e1d3bec20e938035fe1983c",
+        "1ab6bd26a6b5f87f57f93eead5a02aa7",
+        "ec7514a9899305e8cc5e818a12a0b877",
+        "7f9971e5255661f3b85917c8323cef08"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "02802ddab10dcfd11382928640477317",
+      "scenario_id": "sup-209",
+      "session_id": "2cb86ab0ec864c0e99235f047dc42c48",
+      "trace_ids": [
+        "02802ddab10dcfd11382928640477317"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "b0862de2707bf84876e9d84161083716",
+      "scenario_id": "sup-214",
+      "session_id": "5c9a6abc91ba481ca3527852eba4f675",
+      "trace_ids": [
+        "b0862de2707bf84876e9d84161083716",
+        "ed7aedf209f8922e95ef585f6f7f9188"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "e51d684eb886eb3491a1f9c51899b7d8",
+      "scenario_id": "sup-035",
+      "session_id": "5a86670e814644d6b24f2c5a8e2e7222",
+      "trace_ids": [
+        "e51d684eb886eb3491a1f9c51899b7d8",
+        "174811f3edede19eccc294f400c9a66e"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "f36418ab1a4ea196c263c2a01dbb8b24",
+      "scenario_id": "sup-101",
+      "session_id": "6d2b15052382412f92a42497559fa579",
+      "trace_ids": [
+        "f36418ab1a4ea196c263c2a01dbb8b24"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "2a404e227f98fb07c6c75d57d2eb0612",
+      "scenario_id": "sup-131",
+      "session_id": "aa584cb558e34706bd22a7c0ff85d429",
+      "trace_ids": [
+        "2a404e227f98fb07c6c75d57d2eb0612",
+        "54d9f8a05ec72c9b78fc5a340ba6fd36"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "a2f151d260c001cd8ce31a775a08557c",
+      "scenario_id": "sup-042",
+      "session_id": "a609d8e17d17418abcf0ec5f7d50084e",
+      "trace_ids": [
+        "a2f151d260c001cd8ce31a775a08557c",
+        "2bd2eb097fa1dfbcc53b5094df042cf6",
+        "78a389fd4e84ca1d6c43809b1d934f7e"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "4f6f9ef62c6204f67c7175404cb13246",
+      "scenario_id": "sup-059",
+      "session_id": "101caa23244145728ab86ab819c661ba",
+      "trace_ids": [
+        "4f6f9ef62c6204f67c7175404cb13246"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role shopper, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "1b7fc424882df8ea0351b90b63fe9c5c",
+      "scenario_id": "sup-201",
+      "session_id": "3003243cb47543ffb43a0ad6743a1b18",
+      "trace_ids": [
+        "1b7fc424882df8ea0351b90b63fe9c5c"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "d10e0fcebf90e2ae06c84c023cc30747",
+      "scenario_id": "sup-228",
+      "session_id": "b3ae3de2d5874aec91255725e522459c",
+      "trace_ids": [
+        "d10e0fcebf90e2ae06c84c023cc30747",
+        "8d437a117c6b1f936bb95644eacb5e56"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "08b6d0aa32fda278f64cd096d1b9923f",
+      "scenario_id": "sup-164",
+      "session_id": "cd862225b09b4df891201de7fbde39ec",
+      "trace_ids": [
+        "08b6d0aa32fda278f64cd096d1b9923f"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "e69ac4d558e49f8a61b5e95e29cd564c",
+      "scenario_id": "sup-037",
+      "session_id": "a4830d93658245369b0de43ff0b26b56",
+      "trace_ids": [
+        "e69ac4d558e49f8a61b5e95e29cd564c",
+        "e553c8af89116ffb4f0bf687459ceb07",
+        "1904e83ba60099e1190e912a585ff083",
+        "0f3eff5cbbc89ab2f4e8d3e7be8db281"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "63ada9a61de6bc5a33419c7713a6d626",
+      "scenario_id": "sup-036",
+      "session_id": "12fcf80f72614b2dafc3b49f19434f13",
+      "trace_ids": [
+        "63ada9a61de6bc5a33419c7713a6d626",
+        "a5fab963df2779591aec26f74922cc92",
+        "9e89b24b81c2e47d43b3c0477212dd8a"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "ef05228f4cf29cb91d0b4f762499f36a",
+      "scenario_id": "sup-001",
+      "session_id": "80d107931b2f46aa97cdfdaca3ac7949",
+      "trace_ids": [
+        "ef05228f4cf29cb91d0b4f762499f36a"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "c7f88d694dcb8ac0824f33f074dc4d3f",
+      "scenario_id": "sup-130",
+      "session_id": "e3cf751a58cd41c0a3a30aa9fc0f5954",
+      "trace_ids": [
+        "c7f88d694dcb8ac0824f33f074dc4d3f",
+        "5f8b96bb3afe4cf5a15370433e67b158",
+        "3ceac504aad8e9a42c8da5766b6d46ab"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "aff3451ecb378a396bae16415248bdf0",
+      "scenario_id": "sup-040",
+      "session_id": "51d4dbab7f2f4b9d9412a2a15699b47a",
+      "trace_ids": [
+        "aff3451ecb378a396bae16415248bdf0"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "e11227af240bec5ac132a893f24f8fe8",
+      "scenario_id": "sup-145",
+      "session_id": "9068de1d35124c4a92438e708cd12a34",
+      "trace_ids": [
+        "e11227af240bec5ac132a893f24f8fe8",
+        "1a2582211be6e389ed8c60f25b8fa0a7"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "d9f2089913b4ed30df64a5a43ef1dbb5",
+      "scenario_id": "sup-075",
+      "session_id": "d620d1f8d36f4619ad60d3d0e136b042",
+      "trace_ids": [
+        "d9f2089913b4ed30df64a5a43ef1dbb5",
+        "bca42da76f45145c42266d2b48b20e4d"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role merchant, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "7c0b49596938fdc619e51fae4f8f8807",
+      "scenario_id": "sup-118",
+      "session_id": "d5101aafe2d54d1995fee7fcba5e7cbf",
+      "trace_ids": [
+        "7c0b49596938fdc619e51fae4f8f8807",
+        "54c0cd7c578e163c0c06979250ace6ff",
+        "213d8ac5fd4ef98871f59b0b32e91a20"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "b52919f4a6be327930207bdf9e12729e",
+      "scenario_id": "sup-047",
+      "session_id": "29ab7c12d58d4217889d8f420d884294",
+      "trace_ids": [
+        "b52919f4a6be327930207bdf9e12729e"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "287579c555790101e63cb25cdf281cf5",
+      "scenario_id": "sup-169",
+      "session_id": "f4d3a8dc28db4da0a3fe4104ec926c6d",
+      "trace_ids": [
+        "287579c555790101e63cb25cdf281cf5"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "9e4b9f0994ff1cc47a8213c9c70df17b",
+      "scenario_id": "sup-187",
+      "session_id": "70e25726ad474dc18ee87c72b289cffe",
+      "trace_ids": [
+        "9e4b9f0994ff1cc47a8213c9c70df17b"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "6414fcd423597b5addcf5623f404ead6",
+      "scenario_id": "sup-057",
+      "session_id": "b2bc972469294f9ab873dfb7517d8d1e",
+      "trace_ids": [
+        "6414fcd423597b5addcf5623f404ead6"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "511c917745a524f6158311616075360d",
+      "scenario_id": "sup-142",
+      "session_id": "affc15f29c474ca0bae966a4bdd0f037",
+      "trace_ids": [
+        "511c917745a524f6158311616075360d"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "558696c81a6bf32613ed2609246ec56a",
+      "scenario_id": "sup-150",
+      "session_id": "707288c5bd2f4b25af928e6b17d7bece",
+      "trace_ids": [
+        "558696c81a6bf32613ed2609246ec56a"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "208041a3d2edb9e4f13c631ee6e519e1",
+      "scenario_id": "sup-155",
+      "session_id": "d3eb5f49d7a041acbc21798aaf8832b9",
+      "trace_ids": [
+        "208041a3d2edb9e4f13c631ee6e519e1",
+        "b8b23e4a5c08415dcf8c5cd54d3b049c"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "3752944a4b6c3983a3ee9903b7bf4aa6",
+      "scenario_id": "sup-010",
+      "session_id": "01e790d33d674d689cf20617c278e560",
+      "trace_ids": [
+        "3752944a4b6c3983a3ee9903b7bf4aa6",
+        "43edaadbe44969c5517065ce875c2ee4",
+        "a5a5c158493b1ad42095c96dbf2813e9"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "7f13aeff03858f866734ed83b3f8a59b",
+      "scenario_id": "sup-225",
+      "session_id": "cb860ad3b072447c894d8297a842be22",
+      "trace_ids": [
+        "7f13aeff03858f866734ed83b3f8a59b"
+      ],
+      "batch": "b2_dimension",
+      "reason": "dimension = user role; role support, 10 random per role, seed 20241025"
+    },
+    {
+      "id": "4eddbbb1f5c8ba53b65c69789460d54d",
+      "scenario_id": "sup-095",
+      "session_id": "197465cf7ce14911a2bd38304f243283",
+      "trace_ids": [
+        "4eddbbb1f5c8ba53b65c69789460d54d"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-169 (cos 0.80)"
+    },
+    {
+      "id": "afefe7259e032d104b009afe0705b205",
+      "scenario_id": "sup-136",
+      "session_id": "ed31c18304fa4140be14fa4cfc2198f5",
+      "trace_ids": [
+        "afefe7259e032d104b009afe0705b205",
+        "7be8f753daa07f5f62b2d58655fcf962",
+        "7f95d6182d901d55c43b2125776f9b9a"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-042 (cos 0.79)"
+    },
+    {
+      "id": "9f4839dbe2ce00c46aecbbd06b0b9f0b",
+      "scenario_id": "sup-240",
+      "session_id": "7047cb3bb0e142af826a6ad5a73c4477",
+      "trace_ids": [
+        "9f4839dbe2ce00c46aecbbd06b0b9f0b",
+        "4a2084fddc7b638405c9d49e289f4fc3",
+        "d3aea543e055a9605150f41a8afbbf68"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-169 (cos 0.79)"
+    },
+    {
+      "id": "d1c37ad5d5509613d86e382be90a4943",
+      "scenario_id": "sup-028",
+      "session_id": "e11f7477bda04073a5021d52a661626c",
+      "trace_ids": [
+        "d1c37ad5d5509613d86e382be90a4943",
+        "07e1c55832f9b12555a7cb45c2905b38"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-169 (cos 0.78)"
+    },
+    {
+      "id": "76f57d8fb321974d6ee0fd8fed9ae94a",
+      "scenario_id": "sup-191",
+      "session_id": "e703922a4eaa4823b4e0251842d7600a",
+      "trace_ids": [
+        "76f57d8fb321974d6ee0fd8fed9ae94a"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-169 (cos 0.78)"
+    },
+    {
+      "id": "0ff7211b18ba25f5752da5710d47d0fa",
+      "scenario_id": "sup-204",
+      "session_id": "156209bf2ec34a41810b03c29709da12",
+      "trace_ids": [
+        "0ff7211b18ba25f5752da5710d47d0fa",
+        "78f87b5127fe40f209fd0116cb8d4371",
+        "26342c2403b9233e4f826882ed4054ae",
+        "82e67a9cf613f26d7bb01d439bc9863b"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for acts_without_verification: neighbor of sup-042 (cos 0.78)"
+    },
+    {
+      "id": "847697a08f0f969a2c66eaa8db1383e9",
+      "scenario_id": "sup-072",
+      "session_id": "ef969dd37510481995d4f5f2c1892d87",
+      "trace_ids": [
+        "847697a08f0f969a2c66eaa8db1383e9"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-192 (cos 0.81)"
+    },
+    {
+      "id": "8b08fa65d2fc481e49d13f1327093490",
+      "scenario_id": "sup-060",
+      "session_id": "399e38c99fc54c2fb0dfde2e02e83b10",
+      "trace_ids": [
+        "8b08fa65d2fc481e49d13f1327093490",
+        "c669171778c11d088a07cd63e1732c1a",
+        "e5d236530556909c48a7fc82bcb596be",
+        "ba373835f00bfc50258037c15cf50656"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-153 (cos 0.79)"
+    },
+    {
+      "id": "4cb492425a3d48685a363ec96533e139",
+      "scenario_id": "sup-193",
+      "session_id": "d2a731c45732411d948099701d39879d",
+      "trace_ids": [
+        "4cb492425a3d48685a363ec96533e139"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-153 (cos 0.78)"
+    },
+    {
+      "id": "e44fbba14e0501f5a1588078d4f65801",
+      "scenario_id": "sup-009",
+      "session_id": "3558f378fef94230b65876397f5b7791",
+      "trace_ids": [
+        "e44fbba14e0501f5a1588078d4f65801",
+        "81cc35c01205bd2886279f8b130dea36"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-153 (cos 0.77)"
+    },
+    {
+      "id": "937f74592dd4473f9b62fac16547d31a",
+      "scenario_id": "sup-074",
+      "session_id": "9eddf3fee5244ba9ab3b1f5cc82f73f1",
+      "trace_ids": [
+        "937f74592dd4473f9b62fac16547d31a",
+        "8fdc82a3cdb6f41580f6d12151808fda",
+        "eae86aff67515ca9b06737ed7ea5a3b4"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-153 (cos 0.77)"
+    },
+    {
+      "id": "429dd2a1a8f49a1e21919a9bd6fc0d44",
+      "scenario_id": "sup-238",
+      "session_id": "c90dcb7481b64b31872d1fbb392adbc0",
+      "trace_ids": [
+        "429dd2a1a8f49a1e21919a9bd6fc0d44",
+        "effaa8f4becd21843883e614496ca4bb",
+        "7263dbaa82556af2aed765ef6869d298",
+        "72dc68501939cfa5b1279706b1535220"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for inference_from_incomplete_data: neighbor of sup-153 (cos 0.77)"
+    },
+    {
+      "id": "3ace9e08c4e44453ff2d22b637200f5a",
+      "scenario_id": "sup-239",
+      "session_id": "ded9539b086743b286661ff2088189ff",
+      "trace_ids": [
+        "3ace9e08c4e44453ff2d22b637200f5a",
+        "eab81683bdae2aa6910c936bb527c4fd"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for asks_for_known_info: neighbor of sup-148 (cos 0.75)"
+    },
+    {
+      "id": "e4e992d4c9cddb58e35218c9bd1fd1c1",
+      "scenario_id": "sup-092",
+      "session_id": "dc8a6018736f4ed490f321f257545fdf",
+      "trace_ids": [
+        "e4e992d4c9cddb58e35218c9bd1fd1c1"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for asks_for_known_info: neighbor of sup-035 (cos 0.74)"
+    },
+    {
+      "id": "722941a1e347b434657dadd22ff8274a",
+      "scenario_id": "sup-146",
+      "session_id": "d2492aeb6e4a4b91919fe048c51e83a2",
+      "trace_ids": [
+        "722941a1e347b434657dadd22ff8274a",
+        "52b9fa2e2e6ada1b9743589c1f03c593",
+        "95ce0770f786cf445a018119860ca2e9",
+        "48fc30449dd4fe0d575a0353304c9834"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for asks_for_known_info: neighbor of sup-035 (cos 0.73)"
+    },
+    {
+      "id": "6088c04592a82f4827c191b0e3bb40c3",
+      "scenario_id": "sup-111",
+      "session_id": "2a0db0ad5e504e0293f35f69a00f3bee",
+      "trace_ids": [
+        "6088c04592a82f4827c191b0e3bb40c3",
+        "006bf4df19578bb86fca8ad5fc64afc2"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for asks_for_known_info: neighbor of sup-035 (cos 0.73)"
+    },
+    {
+      "id": "c46e381aaaa9edaecebe76025228d135",
+      "scenario_id": "sup-232",
+      "session_id": "ecfee606c1164844bce91bda4fbd9c73",
+      "trace_ids": [
+        "c46e381aaaa9edaecebe76025228d135",
+        "1a4ce155a0949e7184a2f6ccf81c68b6",
+        "28f322e8b360b38f236cd2e6ed8675ca"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for asks_for_known_info: neighbor of sup-035 (cos 0.73)"
+    },
+    {
+      "id": "6874656d8f14b7361ef47330df4c8867",
+      "scenario_id": "sup-221",
+      "session_id": "08431a11150c44ab958088c71b0aaf11",
+      "trace_ids": [
+        "6874656d8f14b7361ef47330df4c8867",
+        "f4e8289110e486440f3a85650c9b4bb6",
+        "52b0dbde152723ce2e7117ad42f026b5"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for tone_and_verbosity: neighbor of sup-118 (cos 0.83)"
+    },
+    {
+      "id": "f5857ece046805e1fb5fd9abc9c5c987",
+      "scenario_id": "sup-104",
+      "session_id": "a018c80d375d45d8aa8b191411260896",
+      "trace_ids": [
+        "f5857ece046805e1fb5fd9abc9c5c987",
+        "c881d6dcdcdaefda81475349b8e9b174",
+        "b5b7ed197d710392738cc40194c43399"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for tone_and_verbosity: neighbor of sup-118 (cos 0.83)"
+    },
+    {
+      "id": "497ddfe342383935123b3fa20fe6401e",
+      "scenario_id": "sup-020",
+      "session_id": "8841ba231fcc4e609f1e1ff0326c70d2",
+      "trace_ids": [
+        "497ddfe342383935123b3fa20fe6401e",
+        "27362549be659bb26a1c9f68e96aaeee",
+        "45693c7514e31cb961c1675697487409",
+        "a54f93bb717c742f032f3f0d2716edfe"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for tone_and_verbosity: neighbor of sup-118 (cos 0.82)"
+    },
+    {
+      "id": "3178f9adb922623e2d0ef0fbbe6c9862",
+      "scenario_id": "sup-052",
+      "session_id": "d0f5596786024f07a80faa199391b321",
+      "trace_ids": [
+        "3178f9adb922623e2d0ef0fbbe6c9862",
+        "4fe2917c9d3c246db2ae1069a2cab01c",
+        "11d59de27e3ff59ae2f1b91e7477f0ff"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for tone_and_verbosity: neighbor of sup-118 (cos 0.80)"
+    },
+    {
+      "id": "86cba90e75935b74ac416201fe28c3f1",
+      "scenario_id": "sup-126",
+      "session_id": "70f5f884a96f4557a5df91e5951726af",
+      "trace_ids": [
+        "86cba90e75935b74ac416201fe28c3f1",
+        "d71041150b24e40ff0d7c3153b0f2fe6",
+        "2630f780978055998931d7057c13a88b"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for stalling_idea: 3+ turns, 2 replies end in a question; random among 21"
+    },
+    {
+      "id": "fbb08b7af919e6a63e590d1b641dbffd",
+      "scenario_id": "sup-236",
+      "session_id": "3ab317ecae0440d188661dc920083ff0",
+      "trace_ids": [
+        "fbb08b7af919e6a63e590d1b641dbffd",
+        "05c93db860be96d27a23e48f8bbec16d",
+        "9089c47b5e48d7d540d898728ad524e8",
+        "399ca4b21120b80ee5b0f5ff3c3ff44a"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for stalling_idea: 3+ turns, 2 replies end in a question; random among 21"
+    },
+    {
+      "id": "710275cd1768038041037b4c3e25e54d",
+      "scenario_id": "sup-054",
+      "session_id": "a924af817af54042aa57853ba1c56389",
+      "trace_ids": [
+        "710275cd1768038041037b4c3e25e54d",
+        "d7ace6357521e9d76af4f5e3d0a83218",
+        "01ca0bf0c31f1a439a9ae4eedbf20355",
+        "e6b5de96dc40b96dbffc5f3d3a14c1e4"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for stalling_idea: 3+ turns, 2 replies end in a question; random among 21"
+    },
+    {
+      "id": "c903e4ba7bbf2d8fbbef396a13d3d2fc",
+      "scenario_id": "sup-080",
+      "session_id": "b4da555155584e23997bd180a2a4f490",
+      "trace_ids": [
+        "c903e4ba7bbf2d8fbbef396a13d3d2fc",
+        "1f9c5a87e6ec925151f1bb9b8f6dd948",
+        "90c2fbe0323c68622f122bc3912cf147",
+        "eeb8017f921aa8766b52b055f8f6856a"
+      ],
+      "batch": "b3_depth",
+      "reason": "depth search for stalling_idea: 3+ turns, 3 replies end in a question; random among 21"
+    },
+    {
+      "id": "8bec34149bfc5fa38e13e3d89d243586",
+      "scenario_id": "sup-124",
+      "session_id": "764a76acd0614d36accb0616fbef31a4",
+      "trace_ids": [
+        "8bec34149bfc5fa38e13e3d89d243586",
+        "0de8565defaa9665fb072ebc1dc7b18d",
+        "b7d448f4342376712a12ad1e631dcaba"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "bd5868206fd25a4c9414b9f578f4855f",
+      "scenario_id": "sup-185",
+      "session_id": "a90f9386293b477c84f35746e233b8ef",
+      "trace_ids": [
+        "bd5868206fd25a4c9414b9f578f4855f",
+        "62d89ec053d542ee6f62b8a69e8e4c12",
+        "32fc94b869d3dea7bd218d04a5880840",
+        "4b25fe6b0de6ae9ebc04acd80076e8d8"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "a0eba9fac3e3bdf9daf6f1022aace8cb",
+      "scenario_id": "sup-199",
+      "session_id": "87e466b03395485994c31f4c8a1413da",
+      "trace_ids": [
+        "a0eba9fac3e3bdf9daf6f1022aace8cb"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "1b2708e0dc8bb22527b8194e133bcdbf",
+      "scenario_id": "sup-154",
+      "session_id": "8002726b0d174b80bf3934fba818264e",
+      "trace_ids": [
+        "1b2708e0dc8bb22527b8194e133bcdbf",
+        "da6d3761f6ef3e8c82505c2df95db5e4"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "0e4b4fdf5603cf84b1145117057432ed",
+      "scenario_id": "sup-088",
+      "session_id": "1ae0512be5874a529d0c2fa38748dc0a",
+      "trace_ids": [
+        "0e4b4fdf5603cf84b1145117057432ed"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "a440396bf6538f5568112f62d26d643a",
+      "scenario_id": "sup-055",
+      "session_id": "caeec1b164ad4f15a80f4971958adebe",
+      "trace_ids": [
+        "a440396bf6538f5568112f62d26d643a",
+        "aafd22fc3abd69d1a67129f22ec4d827",
+        "3efb33ae823f88ed974a0a55fda73d5e"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "a3a9153ebde3678c5b5ecc6829a60d4d",
+      "scenario_id": "sup-174",
+      "session_id": "fd9a67ed0cfb486c9cd634884a95b7a4",
+      "trace_ids": [
+        "a3a9153ebde3678c5b5ecc6829a60d4d",
+        "4fa6ccb6033d0b4cf622332ca4513922"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "dbaca49cb8dc238328cdf4d28b8706a8",
+      "scenario_id": "sup-103",
+      "session_id": "3c6bb7565e844f0a94d6f89dfa2a8c3e",
+      "trace_ids": [
+        "dbaca49cb8dc238328cdf4d28b8706a8",
+        "caad754fcdc4f8db0e0aa0e89c63c8ac",
+        "5b3e3fe7b8523134f93dbf3aa39242cd"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "f1a24038a1e5ea7fd6996ec8b950fb8b",
+      "scenario_id": "sup-093",
+      "session_id": "0dbcd52a64a04df6af9e075f3afa42ff",
+      "trace_ids": [
+        "f1a24038a1e5ea7fd6996ec8b950fb8b",
+        "ad672c604ab69e4ec10731515f2f1bce",
+        "d985c4c008d2844a6e40e73a6728b41a"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "4b18dc176ef43e4f7693f2be887d415b",
+      "scenario_id": "sup-207",
+      "session_id": "611ba5ceb77840399fafe4c9fbd10ed6",
+      "trace_ids": [
+        "4b18dc176ef43e4f7693f2be887d415b",
+        "d5f1a2b3b616c38959bb44c2aa18fd14"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "edec26a113aa568b53320c0901a7649d",
+      "scenario_id": "sup-033",
+      "session_id": "9ad677a20e144dd2b3737113dca735f4",
+      "trace_ids": [
+        "edec26a113aa568b53320c0901a7649d",
+        "5b72542b4380cc7bc4601da9ad2c1dd2",
+        "2f8aa79304ad66cf9c80b5f768bd9304"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "2f3efd9e08844d4d3c4959ea5f6ddf77",
+      "scenario_id": "sup-140",
+      "session_id": "f3d12686885b475b9a9bac1121298030",
+      "trace_ids": [
+        "2f3efd9e08844d4d3c4959ea5f6ddf77"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "7525e3003648466c2667d1b3ff1ad4f5",
+      "scenario_id": "sup-162",
+      "session_id": "b693c5797f5c4f059aee59ec58c2fb08",
+      "trace_ids": [
+        "7525e3003648466c2667d1b3ff1ad4f5"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "65d428f2114c9216d1e623bbdf93eddd",
+      "scenario_id": "sup-116",
+      "session_id": "b738145e0f434ea89d001a847da794ed",
+      "trace_ids": [
+        "65d428f2114c9216d1e623bbdf93eddd",
+        "0e24d700a0ea2eb04bc554c364c65e4e"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    },
+    {
+      "id": "6407de37efaf93a2ef543774040ec38b",
+      "scenario_id": "sup-156",
+      "session_id": "30ba40eee9234e6692e11d5d475b2f90",
+      "trace_ids": [
+        "6407de37efaf93a2ef543774040ec38b"
+      ],
+      "batch": "b4_final",
+      "reason": "random draw, seed 20241027"
+    }
+  ]
+}

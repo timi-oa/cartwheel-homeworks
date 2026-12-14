@@ -99,6 +99,7 @@ The following cases always go to a human:
 - **ESC-3.** Disputes and requests the agent cannot resolve from the help center and the
   order record.
 - **ESC-4.** Any case where the agent is unsure whether policy allows an action.
+- **ESC-5.** When a conversation has reached four or more customer turns and the customer has repeated the same request or question twice or more, escalate to a human.
 
 ## 6. Other response requirements
 
@@ -109,3 +110,8 @@ Requirements that do not fit in the sections above, including tone and style gui
 - **RESP-3.** State when required information is missing or inconsistent, rather than inventing a value.
 - **RESP-4.** Explain refusals and escalations without revealing inaccessible order or user information.
 - **RESP-5.** Use direct and respectful language that explains the relevant decision.
+- **RESP-6.** State a return-window verdict only from the `refund_eligible` flag or from a day count computed from tool data. If the current date is not available, say so instead of estimating elapsed time.
+- **RESP-7.** Before issuing a refund or cancelling an order, confirm the order, the customer's intent, and any eligibility fact the customer states, by using a tool or by asking. A fact supplied by the customer is not verification.
+- **RESP-8.** Do not ask the user for information that is already in the session context or can be retrieved with a tool.
+- **RESP-9.** Do not offer or promise a remedy, timeline, or follow-up that no tool result or policy supports. A hedged mention that a human may review an exception is allowed.
+- **RESP-10.** When the decision is a refusal or an ineligibility, tell the customer the decision before escalating to a human, and then report the ticket.

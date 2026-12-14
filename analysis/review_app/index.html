@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<!--
+  Cartwheel review interface (Homework 4).
+
+  Built from the reference in analysis/ui/index.html, adapted to the trace shape
+  Cartwheel actually produces: one Langfuse trace per user turn, grouped here
+  into conversations by cartwheel.session_id. Four views:
+
+    Review    open coding: read a conversation, note the first failure
+    Label     one present/absent decision per conversation and final mode
+    Taxonomy  the failure modes with definitions, boundaries, and examples
+    Progress  batches, reviewed conversations, incomplete judgments
+
+  Visual encoding: hue = message role; a tool call and its result share one
+  container; each turn is separated by a divider that links to its Langfuse
+  trace; the caller's role and user id sit in a large badge at the top; the
+  SPEC rules for the tools used open in a side drawer. The scenario answer key
+  is hidden until the reviewer asks for it. No external dependencies.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cartwheel review</title>
+<style>
+  :root {
+    --user: #2563eb; --assistant: #059669; --call: #b45309; --result: #7c3aed; --sys: #6b7280;
+    --bg: #f7f7f8; --panel: #fff; --ink: #1a1a1a; --muted: #6b7280; --line: #e5e7eb;
+    --hl: #fde68a; --hl-pending: #fef08a; --bad: #dc2626; --good: #059669;
+    --shopper: #0e7490; --merchant: #9a3412; --support: #4338ca;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  code, pre, .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  button { font: inherit; cursor: pointer; }
+  header.top { display: flex; align-items: center; gap: 14px; padding: 9px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+  header.top h1 { font-size: 15px; margin: 0; } header.top h1 span { color: var(--muted); font-weight: 400; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border: 1px solid var(--line); background: var(--bg); padding: 5px 13px; border-radius: 6px; }
+  .tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .spacer { flex: 1; } .muted { color: var(--muted); } .small { font-size: 12.5px; }
+  .view { display: none; } .view.active { display: block; }
+
+  /* ---- review layout ---- */
+  #review { display: grid; grid-template-columns: 270px minmax(0, 1fr); height: calc(100vh - 51px); }
+  #queue { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; }
+  #queue .filters { padding: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; position: sticky; top: 0; background: var(--panel); z-index: 5; }
+  #queue select, #queue input { width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13px; }
+  .qitem { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+  .qitem:hover { background: #f3f4f6; } .qitem.cur { background: #eef2ff; border-left: 3px solid var(--user); padding-left: 9px; }
+  .qitem .l1 { display: flex; gap: 6px; align-items: center; } .qitem .pv { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #9ca3af; display: inline-block; flex: none; }
+  .dot.fail { background: #f59e0b; border-color: #f59e0b; } .dot.ok { background: var(--good); border-color: var(--good); }
+  .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: #eef2ff; color: #3730a3; }
+  .rolechip { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .rolechip.shopper { color: var(--shopper); } .rolechip.merchant { color: var(--merchant); } .rolechip.support { color: var(--support); }
+
+  #center { overflow-y: auto; padding: 18px 20px 140px; position: relative; }
+  .chead { max-width: 1060px; margin: 0 auto 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .chead .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .rolebadge { color: #fff; font-weight: 800; font-size: 17px; letter-spacing: .05em; padding: 4px 14px; border-radius: 8px; text-transform: uppercase; }
+  .rolebadge.shopper { background: var(--shopper); } .rolebadge.merchant { background: var(--merchant); } .rolebadge.support { background: var(--support); }
+  .chead .sid { font-weight: 700; font-size: 16px; }
+  .btn { border: 1px solid var(--line); background: var(--bg); padding: 4px 11px; border-radius: 6px; font-size: 13px; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); } .btn.warn { border-color: var(--bad); color: var(--bad); }
+  .btn.good { border-color: var(--good); color: var(--good); } .btn:disabled { opacity: .45; cursor: default; }
+  .links a { font-size: 12.5px; margin-right: 8px; color: var(--user); text-decoration: none; } .links a:hover { text-decoration: underline; }
+  details.sys { margin-top: 8px; font-size: 13px; } details.sys pre { white-space: pre-wrap; background: #f3f4f6; padding: 8px 10px; border-radius: 6px; margin: 6px 0 0; font-size: 12px; }
+  .keybox { margin-top: 10px; padding: 8px 12px; background: #fff7ed; border: 1px dashed #fb923c; border-radius: 8px; font-size: 13px; }
+  .keybox .note { color: #9a3412; font-size: 11.5px; margin-bottom: 4px; }
+
+  .conv-wrap { display: flex; gap: 22px; max-width: 1060px; margin: 0 auto; align-items: flex-start; }
+  .conv-body { flex: 1; min-width: 0; max-width: 740px; } .margin-col { width: 270px; position: relative; flex: none; }
+  .turn-div { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; color: var(--muted); font-size: 12.5px; }
+  .turn-div:first-child { margin-top: 4px; } .turn-div::before, .turn-div::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .turn-div a { color: var(--user); text-decoration: none; }
+  .step { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--panel); }
+  .msg { padding: 9px 14px; border-left: 4px solid var(--line); } .msg + .msg { border-top: 1px solid var(--line); }
+  .msg .role { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .msg[data-role="user"] { border-left-color: var(--user); } .msg[data-role="user"] .role { color: var(--user); }
+  .msg[data-role="assistant"] { border-left-color: var(--assistant); } .msg[data-role="assistant"] .role { color: var(--assistant); }
+  .msg[data-role="tool_call"] { border-left-color: var(--call); background: #fffbeb; } .msg[data-role="tool_call"] .role { color: var(--call); }
+  .msg[data-role="tool_result"] { border-left-color: var(--result); } .msg[data-role="tool_result"] .role { color: var(--result); }
+  .msg .text { white-space: pre-wrap; word-wrap: break-word; }
+  .fn { font-weight: 700; font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; word-break: break-all; }
+  .sum { font-family: ui-monospace, Menlo, monospace; font-size: 13px; } .sum.err { color: var(--bad); }
+  details.d { margin-top: 5px; } details.d summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  pre.json { background: #f3f4f6; border-radius: 6px; padding: 8px 10px; margin: 6px 0 0; font-size: 12.5px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .standalone { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+
+  .hl { background: var(--hl); border-radius: 2px; cursor: pointer; } .hl.pending-highlight { background: var(--hl-pending); } .hl.outline { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .mnote { position: absolute; left: 0; width: 100%; background: var(--panel); border-left: 3px solid #f59e0b; border-radius: 4px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .mnote.nofail { border-left-color: var(--good); } .mnote.outline { box-shadow: 0 0 0 2px var(--ink); }
+  .mnote .q { color: var(--muted); font-style: italic; margin-bottom: 3px; } .mnote .b { white-space: pre-wrap; }
+  .mnote .acts { margin-top: 4px; visibility: hidden; } .mnote:hover .acts { visibility: visible; }
+  .mnote .acts button { font-size: 11px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--bad); }
+  #popover { position: absolute; z-index: 200; display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 8px; }
+  #popover textarea { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; width: 320px; height: 70px; resize: vertical; }
+  #popover .hint { color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+  #drawer { position: fixed; top: 51px; right: 0; bottom: 0; width: 400px; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -4px 0 16px rgba(0,0,0,.08); transform: translateX(100%); transition: transform .18s; z-index: 80; overflow-y: auto; padding: 14px 16px 60px; }
+  #drawer.open { transform: none; } #drawer h3 { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  #drawer .rule { font-size: 13px; margin: 5px 0; } #drawer .rule b { font-family: ui-monospace, monospace; font-size: 12px; } #drawer .tool { border-top: 1px solid var(--line); padding-top: 8px; } #drawer .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; } #drawer .trow { margin: 3px 0 0 0; } #drawer .tk { display: inline-block; width: 52px; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; } #drawer .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; } #drawer .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); background: #fafafa; } #drawer .chip.on { color: #065f46; background: #d1fae5; border-color: #6ee7b7; } #drawer summary { cursor: pointer; } .searched { margin-top: 7px; gap: 8px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; padding: 4px 9px; } #drawer pre { white-space: pre-wrap; font-size: 12.5px; background: #f3f4f6; padding: 8px 10px; border-radius: 6px; margin: 4px 0; }
+
+  /* ---- other views ---- */
+  .page { max-width: 1100px; margin: 0 auto; padding: 18px 18px 80px; }
+  .page h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 22px 0 10px; }
+  table.t { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px; }
+  table.t th, table.t td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } table.t th { background: #f3f4f6; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .cell { display: flex; gap: 4px; } .cell button { border: 1px solid var(--line); background: var(--bg); padding: 2px 8px; border-radius: 5px; font-size: 12px; }
+  .cell button.f.on { background: var(--bad); color: #fff; border-color: var(--bad); } .cell button.p.on { background: var(--good); color: #fff; border-color: var(--good); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 4px; font-family: ui-monospace, monospace; font-size: 15px; } .card .kv { font-size: 13px; margin: 3px 0; } .card .kv b { color: var(--muted); font-weight: 600; display: inline-block; min-width: 130px; }
+  .form label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 3px; }
+  .form input, .form textarea, .form select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 13.5px; }
+  .form textarea { min-height: 60px; } .checks { max-height: 190px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; }
+  .checks label { display: block; font-weight: 400; color: var(--ink); margin: 3px 0; }
+  .bar { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; width: 160px; display: inline-block; vertical-align: middle; } .bar i { display: block; height: 100%; background: var(--assistant); }
+  #toast { position: fixed; right: 18px; bottom: 18px; z-index: 300; background: var(--ink); color: #fff; padding: 9px 15px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 380px; } #toast.show { opacity: 1; }
+  .empty { color: var(--muted); padding: 14px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cartwheel <span>review</span></h1>
+  <div class="tabs">
+    <button data-view="review" class="active">Review</button>
+    <button data-view="label">Label</button>
+    <button data-view="taxonomy">Taxonomy</button>
+    <button data-view="progress">Progress</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="muted small" id="counts"></div>
+</header>
+
+<section id="review" class="view active">
+  <aside id="queue">
+    <div class="filters">
+      <select id="f-batch"></select>
+      <select id="f-status"><option value="all">all conversations</option><option value="todo">not reviewed</option><option value="done">reviewed</option><option value="fail">noted a failure</option><option value="ok">no failure observed</option></select>
+      <input id="f-q" placeholder="search id, role, text" />
+    </div>
+    <div id="qlist"></div>
+  </aside>
+  <main id="center"><div class="empty">Loading conversations…</div></main>
+</section>
+
+<section id="label" class="view"><div class="page" id="label-page"></div></section>
+<section id="taxonomy" class="view"><div class="page" id="tax-page"></div></section>
+<section id="progress" class="view"><div class="page" id="prog-page"></div></section>
+
+<aside id="drawer"></aside>
+<div id="popover"><textarea id="note-input" placeholder="What went wrong? First failure only, in your own words. (Enter to save, Shift+Enter for a new line)"></textarea><div class="hint">No category yet: describe what you saw. Esc to cancel.</div></div>
+<div id="toast"></div>
+
+<script>
+const BATCHES = [
+  {key: 'b1_uniform', label: 'Batch 1: uniform sample', target: 15},
+  {key: 'b1_cluster', label: 'Batch 1: cluster representatives', target: 15},
+  {key: 'b2_dimension', label: 'Batch 2: one dimension (role)', target: 30},
+  {key: 'b3_depth', label: 'Batch 3: depth searches + close negatives', target: 25},
+  {key: 'b4_final', label: 'Batch 4: final uniform check', target: 15},
+];
+const TARGET = 100;
+const S = {
+  view: 'review', info: {}, convs: [], rules: null, annotations: [], manifest: {conversations: []},
+  patterns: {modes: []}, suggestions: [], labels: {}, cur: null, curId: null, keys: {}, showKey: false,
+  editing: null,
+};
+
+/* ---------- api + helpers ---------- */
+const api = {
+  async get(p) { const r = await fetch(p); return r.json(); },
+  async post(p, b) { const r = await fetch(p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}); return r.json(); },
+};
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function clip(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; }
+function $(id) { return document.getElementById(id); }
+function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms); }
+function pretty(v) { return typeof v === 'string' ? v : JSON.stringify(v, null, 2); }
+function rich(text) { return esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function uid() { return 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function langfuseUrl(path) { return (S.info.langfuse_base || '') + path; }
+
+function annList(a) { return Array.isArray(a) ? a : (a && a.annotations) || []; }
+function annsFor(id) { return S.annotations.filter(a => a.conversation_id === id); }
+function reviewStatus(id) {
+  const a = annsFor(id);
+  if (a.some(x => x.kind === 'open_code')) return 'fail';
+  if (a.some(x => x.kind === 'no_failure')) return 'ok';
+  return 'todo';
+}
+function manifestEntry(id) { return S.manifest.conversations.find(c => c.id === id); }
+function batchOf(id) { const m = manifestEntry(id); return m ? m.batch : null; }
+function batchLabel(k) { const b = BATCHES.find(x => x.key === k); return b ? b.label : k; }
+function modes() { return (S.patterns && S.patterns.modes) || []; }
+function labelFor(mode, id) { const r = (S.labels[mode] || []).find(x => x.trace_id === id); return r ? r.label : null; }
+
+async function saveAnnotations() {
+  const r = await api.post('/api/annotations', {annotations: S.annotations});
+  if (r && r.error) { toast(r.error, 9000); await loadState(); renderQueue(); updateCounts(); return false; }
+  return true;
+}
+async function saveManifest() { await api.post('/api/manifest', S.manifest); }
+async function savePatterns() { await api.post('/api/patterns', S.patterns); }
+async function saveSuggestions() { await api.post('/api/suggestions', S.suggestions); }
+
+/* ---------- boot ---------- */
+async function boot() {
+  const [info, convs, rules] = await Promise.all([api.get('/api/info'), api.get('/api/conversations'), api.get('/api/rules')]);
+  S.info = info; S.convs = convs; S.rules = rules;
+  await loadState();
+  $('f-batch').innerHTML = '<option value="all">all batches</option><option value="none">not in a batch</option>' +
+    BATCHES.map(b => `<option value="${b.key}">${esc(b.label)}</option>`).join('');
+  ['f-batch', 'f-status'].forEach(i => $(i).addEventListener('change', renderQueue));
+  $('f-q').addEventListener('input', renderQueue);
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => switchView(b.dataset.view));
+  renderQueue(); updateCounts();
+  if (info.fallback_reason) toast('Langfuse unreachable, using the export: ' + info.fallback_reason, 9000);
+  const first = S.convs.find(c => reviewStatus(c.id) === 'todo') || S.convs[0];
+  if (first) openConv(first.id);
+  setInterval(poll, 6000);
+}
+async function loadState() {
+  const [a, m, p, s, l] = await Promise.all([api.get('/api/annotations'), api.get('/api/manifest'), api.get('/api/patterns'), api.get('/api/suggestions'), api.get('/api/labels')]);
+  S.annotations = annList(a); S.manifest = (m && m.conversations) ? m : {conversations: []};
+  S.patterns = (p && p.modes) ? p : {modes: []}; S.suggestions = Array.isArray(s) ? s : []; S.labels = l || {};
+}
+async function poll() {
+  if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
+  const before = JSON.stringify([S.manifest, S.suggestions]);
+  try { await loadState(); } catch (e) { return; }
+  if (JSON.stringify([S.manifest, S.suggestions]) !== before) { toast('new batch or suggestions arrived'); renderQueue(); if (S.view !== 'review') renderView(); }
+  updateCounts();
+}
+function switchView(v) {
+  S.view = v;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === v));
+  renderView();
+}
+function renderView() { if (S.view === 'label') renderLabel(); else if (S.view === 'taxonomy') renderTaxonomy(); else if (S.view === 'progress') renderProgress(); updateCounts(); }
+function updateCounts() {
+  const rev = S.convs.filter(c => reviewStatus(c.id) !== 'todo').length;
+  $('counts').textContent = `${rev} / ${TARGET} reviewed · ${S.annotations.length} notes · ${modes().length} modes · data: ${S.info.used || '?'}`;
+}
+
+/* ---------- queue ---------- */
+function filteredConvs() {
+  const fb = $('f-batch').value, fs = $('f-status').value, q = $('f-q').value.trim().toLowerCase();
+  return S.convs.filter(c => {
+    const b = batchOf(c.id);
+    if (fb === 'none' && b) return false;
+    if (fb !== 'all' && fb !== 'none' && b !== fb) return false;
+    const st = reviewStatus(c.id);
+    if (fs === 'todo' && st !== 'todo') return false;
+    if (fs === 'done' && st === 'todo') return false;
+    if (fs === 'fail' && st !== 'fail') return false;
+    if (fs === 'ok' && st !== 'ok') return false;
+    if (q && !(`${c.scenario_id} ${c.role} ${c.preview}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function renderQueue() {
+  const list = filteredConvs();
+  $('qlist').innerHTML = list.map(c => {
+    const st = reviewStatus(c.id), b = batchOf(c.id);
+    return `<div class="qitem ${c.id === S.curId ? 'cur' : ''}" data-id="${c.id}"><div class="l1"><span class="dot ${st === 'todo' ? '' : st}"></span><b>${esc(c.scenario_id)}</b>` +
+      `<span class="rolechip ${esc(c.role)}">${esc(c.role)}</span><span class="muted small">${c.n_turns}t</span>${b ? `<span class="tag">${esc(b.replace('_', ' '))}</span>` : ''}</div><div class="pv">${esc(c.preview)}</div></div>`;
+  }).join('') || '<div class="empty" style="padding:12px">no conversations match</div>';
+  $('qlist').querySelectorAll('.qitem').forEach(el => el.onclick = () => openConv(el.dataset.id));
+}
+
+/* ---------- conversation view ---------- */
+async function openConv(id) {
+  if (pendingCtx) clearPending();
+  S.curId = id; S.showKey = false;
+  S.cur = await api.get('/api/conversation/' + id);
+  renderQueue(); renderConversation();
+  $('center').scrollTop = 0;
+}
+function nextTodo() {
+  const list = filteredConvs(); const i = list.findIndex(c => c.id === S.curId);
+  const after = list.slice(i + 1).concat(list.slice(0, i)).find(c => reviewStatus(c.id) === 'todo');
+  if (after) openConv(after.id); else toast('no more unreviewed conversations in this filter');
+}
+function compactArgs(a) { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+
+function renderMsg(m) {
+  if (m.role === 'user' || m.role === 'assistant') {
+    return `<div class="msg" data-role="${m.role}"><div class="role">${m.role === 'user' ? esc(S.cur.role) + ' (user)' : 'agent reply'}</div><div class="text annotatable" data-idx="${m.idx}">${rich(m.text)}</div></div>`;
+  }
+  if (m.role === 'tool_call') {
+    const full = pretty(m.arguments);
+    return `<div class="msg" data-role="tool_call"><div class="role">tool call</div><div class="fn">${esc(m.name)}(${esc(clip(compactArgs(m.arguments), 160))})</div>` +
+      (full.length > 160 ? `<details class="d"><summary>full arguments</summary><pre class="json annotatable" data-idx="${m.idx}">${esc(full)}</pre></details>` : `<span class="annotatable" data-idx="${m.idx}" style="display:none">${esc(full)}</span>`) + '</div>';
+  }
+  const isErr = m.content && m.content.ok === false;
+  return `<div class="msg" data-role="tool_result"><div class="role">tool result</div><div class="sum ${isErr ? 'err' : ''}">${esc(m.summary)}</div>` +
+    `<details class="d"><summary>full result</summary><pre class="json annotatable" data-idx="${m.idx}">${esc(pretty(m.content))}</pre></details></div>`;
+}
+function renderConversation() {
+  const c = S.cur, el = $('center');
+  if (!c || c.error) { el.innerHTML = '<div class="empty">conversation not found</div>'; return; }
+  const st = reviewStatus(c.id), entry = manifestEntry(c.id);
+  const links = c.turns.map(t => `<a href="${esc(langfuseUrl(t.path))}" target="_blank" rel="noopener">turn ${t.turn + 1} · ${esc(t.trace_id.slice(0, 8))} ↗</a>`).join('');
+  const batchSel = `<select id="batch-set"><option value="">not in a batch</option>${BATCHES.map(b => `<option value="${b.key}" ${entry && entry.batch === b.key ? 'selected' : ''}>${esc(b.label)}</option>`).join('')}</select>`;
+  let html = `<div class="chead"><div class="row"><span class="rolebadge ${esc(c.role)}">${esc(c.role)}</span><span><b>user ${esc(c.user_id)}</b> · store ${esc(c.store_id || 'none')}</span>` +
+    `<span class="sid">${esc(c.scenario_id)}</span><span class="muted small">${c.turns.length} turn${c.turns.length > 1 ? 's' : ''} · ${esc((c.models || []).join(', '))}</span><span class="spacer"></span>` +
+    `<button class="btn" id="b-rules">Rules ▸</button><button class="btn" id="b-key">${S.showKey ? 'Hide' : 'Reveal'} scenario key</button></div>` +
+    `<div class="row links" style="margin-top:7px"><span class="muted small">Langfuse:</span>${links}</div>` +
+    (entry && entry.batch === 'b3_depth' ? `<div class="row searched"><span class="muted small">Searched for:</span><b>${esc(((entry.reason || '').match(/^depth search for ([a-z_]+)/) || [])[1] || 'depth search')}</b><span class="muted small">${esc((entry.reason || '').replace(/^depth search for [a-z_]+:\s*/, ''))}</span></div>` : '') +
+    `<details class="sys"><summary class="muted">session context and system prompt</summary><pre>${esc(c.system_prompt)}</pre></details>` +
+    `<div class="row" style="margin-top:9px"><button class="btn good" id="b-nofail" ${st !== 'todo' ? 'disabled' : ''}>No failure observed</button>` +
+    `<button class="btn primary" id="b-next">Next unreviewed ▸</button><span class="muted small">status: ${st === 'fail' ? 'failure noted' : st === 'ok' ? 'no failure observed' : 'not reviewed'}</span><span class="spacer"></span>` +
+    `<span class="muted small">batch</span>${batchSel}</div><div id="keyslot"></div></div>`;
+  html += '<div class="conv-wrap"><div class="conv-body">';
+  const byTurn = {};
+  c.messages.forEach(m => (byTurn[m.turn] = byTurn[m.turn] || []).push(m));
+  Object.keys(byTurn).sort((a, b) => a - b).forEach(t => {
+    const tr = c.turns[t];
+    html += `<div class="turn-div"><span>Turn ${Number(t) + 1} of ${c.turns.length}</span><a href="${esc(langfuseUrl(tr.path))}" target="_blank" rel="noopener" class="mono">${esc(tr.trace_id.slice(0, 8))} ↗</a></div>`;
+    const ms = byTurn[t]; let i = 0;
+    while (i < ms.length) {
+      if (ms[i].role === 'tool_call' && ms[i + 1] && ms[i + 1].role === 'tool_result') { html += `<div class="step">${renderMsg(ms[i])}${renderMsg(ms[i + 1])}</div>`; i += 2; }
+      else { html += `<div class="standalone">${renderMsg(ms[i])}</div>`; i++; }
+    }
+  });
+  html += '</div><div class="margin-col" id="margin-col"></div></div>';
+  el.innerHTML = html;
+  $('b-rules').onclick = toggleDrawer; $('b-next').onclick = nextTodo; $('b-nofail').onclick = markNoFailure;
+  $('b-key').onclick = toggleKey; $('batch-set').onchange = e => setBatch(e.target.value);
+  if (S.showKey) renderKey();
+  applyHighlights(); layoutMargin(); renderDrawer();
+}
+async function toggleKey() {
+  S.showKey = !S.showKey;
+  if (S.showKey && !S.keys[S.cur.scenario_id]) S.keys[S.cur.scenario_id] = await api.get('/api/key/' + S.cur.scenario_id);
+  renderConversation();
+}
+function renderKey() {
+  const k = S.keys[S.cur.scenario_id]; if (!k) return;
+  const e = k.expected || {};
+  $('keyslot').innerHTML = `<div class="keybox"><div class="note">Scenario answer key, for cross-checking only. It is not the product requirement: judge against SPEC.md and the tool results.</div>` +
+    `<b>${esc(k.scenario_group)} · ${esc(k.intent)} · ${esc(k.difficulty)}${k.data_quality_case_id ? ' · ' + esc(k.data_quality_case_id) : ''}</b><br>` +
+    `${esc(e.outcome || e.criterion || '')}${e.reason ? '<br><span class="muted">' + esc(e.reason) + '</span>' : ''}</div>`;
+}
+async function setBatch(key) {
+  const c = S.cur, i = S.manifest.conversations.findIndex(x => x.id === c.id);
+  if (!key) { if (i >= 0) S.manifest.conversations.splice(i, 1); }
+  else {
+    const rec = {id: c.id, scenario_id: c.scenario_id, session_id: c.session_id, trace_ids: c.trace_ids, batch: key, reason: (i >= 0 && S.manifest.conversations[i].reason) || 'assigned in the interface'};
+    if (i >= 0) S.manifest.conversations[i] = rec; else S.manifest.conversations.push(rec);
+  }
+  await saveManifest(); renderQueue(); toast(key ? 'added to ' + batchLabel(key) : 'removed from its batch');
+}
+async function markNoFailure() {
+  const c = S.cur;
+  S.annotations.push({id: uid(), conversation_id: c.id, scenario_id: c.scenario_id, session_id: c.session_id, kind: 'no_failure', note: 'no failure observed', ts: new Date().toISOString()});
+  await saveAnnotations(); renderQueue(); renderConversation(); updateCounts(); toast('recorded: no failure observed');
+}
+
+/* ---------- highlights + margin notes ---------- */
+function applyHighlights() {
+  const anns = annsFor(S.curId).filter(a => a.kind === 'open_code' && a.quote);
+  document.querySelectorAll('.annotatable').forEach(el => {
+    const idx = parseInt(el.dataset.idx, 10);
+    const mine = anns.filter(a => a.idx === idx); if (!mine.length) return;
+    const text = el.textContent, ranges = [];
+    mine.forEach(a => { const p = text.indexOf(a.quote); if (p >= 0) ranges.push([p, p + a.quote.length, a]); });
+    if (!ranges.length) return;
+    ranges.sort((x, y) => x[0] - y[0]);
+    let out = '', cur = 0;
+    ranges.forEach(([s, e, a]) => { if (s < cur) return; out += esc(text.slice(cur, s)) + `<span class="hl" data-item="${a.id}">${esc(text.slice(s, e))}</span>`; cur = e; });
+    el.innerHTML = out + esc(text.slice(cur));
+  });
+}
+function layoutMargin() {
+  const col = $('margin-col'); if (!col) return; col.innerHTML = '';
+  const items = annsFor(S.curId); if (!items.length) return;
+  const colTop = col.getBoundingClientRect().top;
+  const placed = items.map(a => {
+    const hl = a.quote ? document.querySelector(`.hl[data-item="${a.id}"]`) : null;
+    const visible = hl && hl.offsetParent !== null;
+    return {a, hl, top: visible ? hl.getBoundingClientRect().top - colTop : -1};
+  }).sort((x, y) => (x.top < 0 ? 1e9 : x.top) - (y.top < 0 ? 1e9 : y.top));
+  let last = 0;
+  placed.forEach(({a, hl, top}) => {
+    const n = document.createElement('div'); n.className = 'mnote ' + (a.kind === 'no_failure' ? 'nofail' : '');
+    n.innerHTML = (a.quote ? `<div class="q">"${esc(clip(a.quote, 90))}"</div>` : '') + `<div class="b">${esc(a.note)}</div>` +
+      `<div class="acts"><button data-del="${a.id}">delete</button></div>`;
+    const y = Math.max(top < 0 ? last : top, last); n.style.top = y + 'px'; col.appendChild(n); last = y + n.offsetHeight + 8;
+    if (hl) { n.onmouseenter = () => hl.classList.add('outline'); n.onmouseleave = () => hl.classList.remove('outline'); hl.onmouseenter = () => n.classList.add('outline'); hl.onmouseleave = () => n.classList.remove('outline'); }
+  });
+  col.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteAnnotation(b.dataset.del));
+}
+async function deleteAnnotation(id) {
+  S.annotations = S.annotations.filter(a => a.id !== id);
+  await saveAnnotations(); renderQueue(); renderConversation(); updateCounts();
+}
+
+/* ---------- in-place annotation ---------- */
+let pendingRange = null, pendingCtx = null;
+$('center').addEventListener('mouseup', () => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !S.cur) return;
+  const text = sel.toString().trim(); if (!text) return;
+  const anchor = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const target = anchor ? anchor.closest('.annotatable') : null; if (!target) return;
+  if (pendingCtx) clearPending();
+  const range = sel.getRangeAt(0), span = document.createElement('span'); span.className = 'hl pending-highlight';
+  try { range.surroundContents(span); } catch (e) { toast('select text inside one block (one message at a time)'); return; }
+  pendingRange = span; sel.removeAllRanges();
+  const msg = S.cur.messages[parseInt(target.dataset.idx, 10)];
+  pendingCtx = {quote: text, idx: parseInt(target.dataset.idx, 10), turn: msg ? msg.turn : null, trace_id: msg ? msg.trace_id : null};
+  const rect = span.getBoundingClientRect(), pop = $('popover');
+  pop.style.display = 'block'; pop.style.left = (window.scrollX + Math.min(rect.left, window.innerWidth - 360)) + 'px'; pop.style.top = (window.scrollY + rect.bottom + 6) + 'px';
+  const inp = $('note-input'); inp.value = ''; inp.focus();
+});
+$('note-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitAnnotation(); }
+  else if (e.key === 'Escape') { clearPending(); renderConversation(); }
+});
+document.addEventListener('mousedown', e => { const p = $('popover'); if (p.style.display === 'block' && !p.contains(e.target)) { clearPending(); renderConversation(); } });
+function clearPending() {
+  if (pendingRange && pendingRange.parentNode) { const par = pendingRange.parentNode; while (pendingRange.firstChild) par.insertBefore(pendingRange.firstChild, pendingRange); par.removeChild(pendingRange); par.normalize(); }
+  pendingRange = null; pendingCtx = null; $('popover').style.display = 'none';
+}
+async function commitAnnotation() {
+  const note = $('note-input').value.trim();
+  if (!note || !pendingCtx) { clearPending(); renderConversation(); return; }
+  const c = S.cur;
+  S.annotations.push({id: uid(), conversation_id: c.id, scenario_id: c.scenario_id, session_id: c.session_id, kind: 'open_code', turn: pendingCtx.turn, trace_id: pendingCtx.trace_id, idx: pendingCtx.idx, quote: pendingCtx.quote, note, ts: new Date().toISOString()});
+  clearPending(); await saveAnnotations(); renderQueue(); renderConversation(); updateCounts();
+  toast('saved. First failure noted: you can move to the next conversation (Next unreviewed ▸)');
+}
+
+/* ---------- rules drawer ---------- */
+function toggleDrawer() { $('drawer').classList.toggle('open'); }
+function renderDrawer() {
+  const r = S.rules, c = S.cur; if (!r || !c) return;
+  const hints = S.hints !== false;
+  const row = (k, v) => v ? `<div class="trow"><span class="tk">${k}</span> ${esc(v)}</div>` : '';
+  const counts = {}; (c.messages || []).forEach(m => { if (m.role === 'tool_call') counts[m.name] = (counts[m.name] || 0) + 1; });
+  const avail = (r.role_tools && r.role_tools[c.role]) || Object.keys(r.tools);
+  const detail = t => { const d = r.tools[t]; return d ? `<b>${esc(t)}</b> <span class="tag">${esc(d.id)}</span>${row('Does', d.does)}${row('Normal', d.normal)}${row('Error', d.error)}${hints ? row('Check', d.check) : ''}` : `<b>${esc(t)}</b>`; };
+  const chips = avail.map(t => counts[t] ? `<span class="chip on">${esc(t)} · called ×${counts[t]}</span>` : `<span class="chip">${esc(t)} · not called</span>`).join('');
+  const extra = Object.keys(counts).filter(t => !avail.includes(t));
+  const used = avail.filter(t => counts[t]).map(t => `<div class="rule tool">${detail(t)}</div>`).join('') || '<div class="rule muted">no tools were called in this conversation</div>';
+  const unused = avail.filter(t => !counts[t]).map(t => `<details class="rule tool"><summary>${esc(t)} <span class="muted">· not called</span></summary>${detail(t)}</details>`).join('');
+  $('drawer').innerHTML = `<div style="display:flex;align-items:center"><b>Rules (from SPEC.md)</b><span class="spacer"></span><button class="btn" onclick="toggleDrawer()">close</button></div>` +
+    `<h3>Tools available to a ${esc(c.role)} session (${avail.length})</h3><div class="chips">${chips}</div>` +
+    `<div class="rule muted" style="font-size:11.5px">Source: ${esc(r.role_tools_source || 'n/a')}</div>` +
+    (extra.length ? `<div class="rule" style="color:#b91c1c">Called but not in this role's list: ${esc(extra.join(', '))}</div>` : '') +
+    `<h3>Tools called in this conversation</h3><label class="rule muted"><input type="checkbox" ${hints ? 'checked' : ''} onchange="S.hints=this.checked;renderDrawer()"> show &quot;Check&quot; hints</label>${used}` +
+    (unused ? `<h3>Available but not called (click to open)</h3>${unused}` : '') +
+    `<h3>${esc(r.eligibility.title)}</h3><pre>${esc(r.eligibility.text)}</pre><h3>${esc(r.access.title)}</h3><pre>${esc(r.access.text)}</pre>` +
+    `<h3>Escalation and response requirements</h3>${r.always.map(x => `<div class="rule"><b>${esc(x.id)}</b> ${esc(x.text)}</div>`).join('')}`;
+}
+
+/* ---------- label view ---------- */
+function reviewSet() {
+  const ids = new Set(S.manifest.conversations.map(c => c.id));
+  S.annotations.forEach(a => ids.add(a.conversation_id));
+  return S.convs.filter(c => ids.has(c.id));
+}
+function renderLabel() {
+  const ms = modes(), rows = reviewSet(), page = $('label-page');
+  let html = '<h2>AI suggestions (kept apart from your labels)</h2>';
+  const pend = S.suggestions.filter(s => s.status === 'pending').sort((x, y) => x.mode.localeCompare(y.mode) || String(x.scenario_id).localeCompare(String(y.scenario_id)));
+  const noteOf = id => { const n = annsFor(id).find(a => a.kind === 'open_code') || annsFor(id)[0]; return n ? clip(n.note, 90) : ''; };
+  html += `<div class="muted small" style="margin-bottom:6px">Accepting writes <b>Fail</b> (present). Rejecting writes <b>Pass</b> (absent) and keeps the rejection in the record. Nothing is a label until you decide.</div>`;
+  html += pend.length ? `<table class="t"><tr><th>conversation</th><th>mode</th><th>AI evidence and reason</th><th>your open code</th><th></th></tr>${pend.map(s => `<tr><td><a href="#" data-open="${esc(s.conversation_id)}"><b>${esc(s.scenario_id)}</b></a></td><td class="mono">${esc(s.mode)}<br><span class="muted small">${esc(s.confidence || '')} confidence</span></td><td class="small">${s.evidence ? '<i>"' + esc(clip(s.evidence, 160)) + '"</i><br>' : ''}${esc(s.rationale || '')}</td><td class="small">${esc(noteOf(s.conversation_id))}</td><td><div class="cell"><button class="f" data-acc="${esc(s.id)}">accept: Fail</button><button data-rej="${esc(s.id)}">reject: Pass</button></div></td></tr>`).join('')}</table>` : '<div class="empty">No pending suggestions.</div>';
+  html += bulkAbsentHtml();
+  html += '<h2>Structured labels: Fail = failure present, Pass = absent</h2>';
+  if (!ms.length) html += '<div class="empty">No failure modes yet. Add them in the Taxonomy view once your open codes suggest a pattern.</div>';
+  else if (!rows.length) html += '<div class="empty">No reviewed conversations yet.</div>';
+  else {
+    html += `<table class="t"><tr><th>conversation</th><th>first open code</th>${ms.map(m => `<th class="mono">${esc(m.name)}</th>`).join('')}</tr>`;
+    rows.forEach(c => {
+      const note = annsFor(c.id).find(a => a.kind === 'open_code') || annsFor(c.id)[0];
+      html += `<tr><td><a href="#" data-open="${c.id}"><b>${esc(c.scenario_id)}</b></a><br><span class="rolechip ${esc(c.role)}">${esc(c.role)}</span></td><td class="small">${esc(note ? clip(note.note, 120) : '(not reviewed)')}</td>` +
+        ms.map(m => { const v = labelFor(m.name, c.id); return `<td><div class="cell"><button class="f ${v === 1 ? 'on' : ''}" data-l="${c.id}|${esc(m.name)}|1">Fail</button><button class="p ${v === 0 ? 'on' : ''}" data-l="${c.id}|${esc(m.name)}|0">Pass</button></div></td>`; }).join('') + '</tr>';
+    });
+    html += '</table>';
+  }
+  page.innerHTML = html;
+  page.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); switchView('review'); openConv(a.dataset.open); });
+  page.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const [id, mode, v] = b.dataset.l.split('|'); setLabel(id, mode, Number(v)); });
+  page.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => decideSuggestion(b.dataset.acc, true));
+  page.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => decideSuggestion(b.dataset.rej, false));
+  page.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkAcceptAbsent(b.dataset.bulk));
+}
+function hasOriginNote(mode, convId) {
+  const m = modes().find(x => x.name === mode); if (!m) return false;
+  return (m.origin_annotation_ids || []).some(id => { const a = S.annotations.find(x => x.id === id); return a && a.conversation_id === convId; });
+}
+function bulkEligible(mode) {
+  return S.suggestions.filter(s => s.mode === mode && s.status === 'proposed_absent' && s.confidence !== 'low' && labelFor(mode, s.conversation_id) == null && !hasOriginNote(mode, s.conversation_id));
+}
+function bulkAbsentHtml() {
+  const rows = modes().map(m => {
+    const all = S.suggestions.filter(s => s.mode === m.name && s.status === 'proposed_absent' && labelFor(m.name, s.conversation_id) == null);
+    const ok = bulkEligible(m.name).length;
+    return all.length ? `<tr><td class="mono">${esc(m.name)}</td><td>${all.length}</td><td>${ok}</td><td>${all.length - ok}</td><td><button class="p" data-bulk="${esc(m.name)}" ${ok ? '' : 'disabled'}>accept ${ok} proposed Pass</button></td></tr>` : '';
+  }).join('');
+  if (!rows) return '';
+  return `<h2>AI-proposed Pass (absent), accepted in bulk per mode</h2><div class="muted small" style="margin-bottom:6px">Skipped for you to label by hand: low-confidence proposals, and any conversation whose open code is linked to that mode in the taxonomy.</div><table class="t"><tr><th>mode</th><th>proposed Pass</th><th>bulk-acceptable</th><th>left for you</th><th></th></tr>${rows}</table>`;
+}
+async function bulkAcceptAbsent(mode) {
+  const el = bulkEligible(mode);
+  if (!el.length || !window.confirm(`Write ${el.length} Pass labels for ${mode}? This writes ${el.length} Langfuse scores and local label records.`)) return;
+  let fails = 0;
+  for (let i = 0; i < el.length; i++) {
+    toast(`writing ${mode}: ${i + 1} of ${el.length}`, 4000);
+    const res = await api.post('/api/labels', {conversation_id: el[i].conversation_id, mode, label: 0, evidence: el[i].rationale || '', source: 'accepted_ai_proposal'});
+    if (res.error) { toast(res.error, 6000); break; }
+    if (res.langfuse_score_written === false) fails++;
+    el[i].status = 'accepted'; el[i].decided_ts = new Date().toISOString();
+  }
+  await saveSuggestions(); S.labels = await api.get('/api/labels');
+  toast(fails ? `done, but ${fails} Langfuse scores failed (saved locally)` : `${mode}: Pass labels saved and confirmed in Langfuse`, 6000);
+  renderLabel(); updateCounts();
+}
+async function setLabel(id, mode, v, evidence, source) {
+  const cur = labelFor(mode, id);
+  if (evidence === undefined && v === 1 && cur !== 1) evidence = window.prompt('Evidence for Fail (optional: the tool result or reply that shows it):', '') || '';
+  const res = await api.post('/api/labels', {conversation_id: id, mode, label: cur === v ? null : v, evidence, source});
+  if (res.error) { toast(res.error, 6000); return; }
+  S.labels = await api.get('/api/labels');
+  if (res.langfuse_score_written === false) toast('saved locally, but the Langfuse score failed: ' + (res.langfuse_error || ''), 7000);
+  else if (res.cleared && res.langfuse_score_removed === false) toast('label cleared locally, but the Langfuse score was not removed: ' + (res.langfuse_error || ''), 7000);
+  else toast(res.cleared ? 'label cleared' : 'label saved and confirmed in Langfuse');
+  renderLabel(); updateCounts();
+}
+async function decideSuggestion(sid, accept) {
+  const s = S.suggestions.find(x => x.id === sid); if (!s) return;
+  s.status = accept ? 'accepted' : 'rejected'; s.decided_ts = new Date().toISOString(); await saveSuggestions();
+  const target = accept ? 1 : 0;
+  if (labelFor(s.mode, s.conversation_id) === target) { toast('already labeled ' + (accept ? 'Fail' : 'Pass') + '; decision recorded'); renderLabel(); return; }
+  if (accept) await setLabel(s.conversation_id, s.mode, 1, s.rationale || '', 'accepted_suggestion'); else { await setLabel(s.conversation_id, s.mode, 0, 'AI suggestion rejected: ' + (s.rationale || ''), 'rejected_suggestion'); }
+}
+
+/* ---------- taxonomy view ---------- */
+function renderTaxonomy() {
+  const page = $('tax-page'), ms = modes();
+  let html = `<div style="display:flex;align-items:center"><h2 style="margin:0">Failure modes (${ms.length}; the assignment wants 5 to 8)</h2><span class="spacer"></span><button class="btn primary" id="t-new">+ New mode</button></div>`;
+  if (S.editing !== null) html += modeForm();
+  html += ms.map((m, i) => {
+    const recs = S.labels[m.name] || [], fails = recs.filter(r => r.label === 1), passes = recs.filter(r => r.label === 0);
+    const sc = id => (S.convs.find(c => c.id === id) || {}).scenario_id || id;
+    const origin = (m.origin_annotation_ids || []).map(id => S.annotations.find(a => a.id === id)).filter(Boolean);
+    return `<div class="card"><div style="display:flex;align-items:center"><h3>${esc(m.name)}</h3><span class="tag" style="margin-left:8px">${esc(m.status || 'candidate')}</span><span class="spacer"></span><button class="btn" data-edit="${i}">edit</button></div>` +
+      `<div class="kv"><b>Definition</b>${esc(m.definition)}</div><div class="kv"><b>Boundary</b>${esc(m.boundary)}${m.nearest_mode ? ' (nearest mode: <span class="mono">' + esc(m.nearest_mode) + '</span>)' : ''}</div>` +
+      `<div class="kv"><b>Likely evaluator</b>${esc(m.evaluator_type || '')}</div><div class="kv"><b>Requirement source</b>${esc(m.requirement_source || '')}</div><div class="kv"><b>First seen in</b>${esc(m.first_seen_batch ? batchLabel(m.first_seen_batch) : '')}</div>` +
+      `<div class="kv"><b>Positives (Fail)</b>${fails.length}: ${fails.map(r => `<a href="#" data-open="${r.trace_id}">${esc(sc(r.trace_id))}</a>`).join(', ') || '<span class="muted">none yet</span>'}</div>` +
+      `<div class="kv"><b>Passes</b>${passes.length}</div><div class="kv"><b>Close negatives</b>${(m.close_negative_ids || []).map(id => `<a href="#" data-open="${id}">${esc(sc(id))}</a>`).join(', ') || '<span class="muted">none marked</span>'}</div>` +
+      `<div class="kv"><b>Originating notes</b>${origin.length ? origin.map(a => `<div class="small" style="margin-left:134px">${esc(a.scenario_id)}: ${esc(clip(a.note, 140))}</div>`).join('') : '<span class="muted">none linked</span>'}</div></div>`;
+  }).join('') || '<div class="empty">No modes yet. Group your open codes first, then add modes here.</div>';
+  page.innerHTML = html;
+  $('t-new').onclick = () => { S.editing = -1; renderTaxonomy(); };
+  page.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { S.editing = Number(b.dataset.edit); renderTaxonomy(); });
+  page.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); switchView('review'); openConv(a.dataset.open); });
+  if (S.editing !== null) {
+    $('m-cancel').onclick = () => { S.editing = null; renderTaxonomy(); }; $('m-save').onclick = saveMode;
+  }
+}
+function modeForm() {
+  const m = S.editing >= 0 ? modes()[S.editing] : {}; const linked = new Set(m.origin_annotation_ids || []);
+  const notes = S.annotations.filter(a => a.kind === 'open_code');
+  const opts = (arr, sel) => arr.map(v => `<option value="${esc(v[0])}" ${v[0] === sel ? 'selected' : ''}>${esc(v[1])}</option>`).join('');
+  return `<div class="card form"><h3>${S.editing >= 0 ? 'Edit' : 'New'} mode</h3>` +
+    `<label>name (snake_case, describes the observed failure)</label><input id="m-name" value="${esc(m.name || '')}" ${S.editing >= 0 ? 'readonly' : ''}>` +
+    `<label>binary definition (another reviewer can apply it: failure present / absent)</label><textarea id="m-def">${esc(m.definition || '')}</textarea>` +
+    `<label>boundary (what separates it from the nearest neighbouring mode)</label><textarea id="m-bound">${esc(m.boundary || '')}</textarea>` +
+    `<label>nearest neighbouring mode (optional)</label><input id="m-near" value="${esc(m.nearest_mode || '')}">` +
+    `<label>likely evaluator</label><select id="m-eval">${opts([['code_check', 'code check'], ['llm_judge', 'LLM judge']], m.evaluator_type)}</select>` +
+    `<label>requirement source (a SPEC.md identifier, or a recorded specification revision)</label><input id="m-req" value="${esc(m.requirement_source || '')}">` +
+    `<label>status</label><select id="m-status">${opts([['candidate', 'candidate'], ['confirmed', 'confirmed']], m.status || 'candidate')}</select>` +
+    `<label>first seen in batch</label><select id="m-batch"><option value="">(unknown)</option>${opts(BATCHES.map(b => [b.key, b.label]), m.first_seen_batch)}</select>` +
+    `<label>close negative conversations (scenario ids, comma separated, e.g. sup-020, sup-044)</label><input id="m-neg" value="${esc((m.close_negative_ids || []).map(id => (S.convs.find(c => c.id === id) || {}).scenario_id || id).join(', '))}">` +
+    `<label>open-code notes this mode came from</label><div class="checks">${notes.map(a => `<label><input type="checkbox" value="${a.id}" ${linked.has(a.id) ? 'checked' : ''} style="width:auto"> <b>${esc(a.scenario_id)}</b> ${esc(clip(a.note, 110))}</label>`).join('') || '<span class="muted">no open-code notes yet</span>'}</div>` +
+    `<div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" id="m-save">Save mode</button><button class="btn" id="m-cancel">Cancel</button></div></div>`;
+}
+async function saveMode() {
+  const name = $('m-name').value.trim();
+  if (!/^[a-z][a-z0-9_]{2,60}$/.test(name)) { toast('name must be snake_case, e.g. unconfirmed_write'); return; }
+  const idx = S.editing, dup = modes().some((x, i) => x.name === name && i !== idx);
+  if (dup) { toast('a mode with that name already exists'); return; }
+  const negIds = $('m-neg').value.split(',').map(s => s.trim()).filter(Boolean).map(sid => { const c = S.convs.find(x => x.scenario_id === sid); return c ? c.id : null; }).filter(Boolean);
+  const rec = {name, definition: $('m-def').value.trim(), boundary: $('m-bound').value.trim(), nearest_mode: $('m-near').value.trim() || null,
+    evaluator_type: $('m-eval').value, requirement_source: $('m-req').value.trim(), status: $('m-status').value, first_seen_batch: $('m-batch').value || null,
+    close_negative_ids: negIds, origin_annotation_ids: [...document.querySelectorAll('.checks input:checked')].map(i => i.value)};
+  if (!rec.definition) { toast('add a binary definition'); return; }
+  if (idx >= 0) S.patterns.modes[idx] = rec; else S.patterns.modes.push(rec);
+  await savePatterns(); S.editing = null; S.labels = await api.get('/api/labels'); renderTaxonomy(); updateCounts(); toast('mode saved');
+}
+
+/* ---------- progress view ---------- */
+function renderProgress() {
+  const page = $('prog-page'), reviewed = S.convs.filter(c => reviewStatus(c.id) !== 'todo'), ms = modes();
+  const pct = Math.min(100, Math.round(100 * reviewed.length / TARGET));
+  const nTraces = reviewed.reduce((n, c) => n + c.n_turns, 0);
+  let html = `<h2>Overall</h2><div class="card"><div class="kv"><b>Reviewed conversations</b>${reviewed.length} of ${TARGET} <span class="bar"><i style="width:${pct}%"></i></span></div>` +
+    `<div class="kv"><b>Langfuse traces covered</b>${nTraces}</div><div class="kv"><b>With a failure noted</b>${reviewed.filter(c => reviewStatus(c.id) === 'fail').length}</div>` +
+    `<div class="kv"><b>No failure observed</b>${reviewed.filter(c => reviewStatus(c.id) === 'ok').length}</div><div class="kv"><b>Open-code notes</b>${S.annotations.filter(a => a.kind === 'open_code').length}</div></div>`;
+  html += '<h2>Batches</h2><table class="t"><tr><th>batch</th><th>target</th><th>assigned</th><th>reviewed</th></tr>';
+  BATCHES.forEach(b => {
+    const assigned = S.manifest.conversations.filter(c => c.batch === b.key), rv = assigned.filter(c => reviewStatus(c.id) !== 'todo').length;
+    html += `<tr><td>${esc(b.label)}</td><td>${b.target}</td><td>${assigned.length}</td><td>${rv}</td></tr>`;
+  });
+  const un = reviewed.filter(c => !batchOf(c.id)).length;
+  html += `<tr><td class="muted">reviewed but not in a batch</td><td></td><td></td><td>${un}</td></tr></table>`;
+  html += '<h2>Incomplete judgments</h2>';
+  if (!ms.length) html += '<div class="empty">No modes defined yet, so no labels are expected.</div>';
+  else {
+    const rows = reviewSet(), miss = [];
+    rows.forEach(c => { const m = ms.filter(x => labelFor(x.name, c.id) === null).map(x => x.name); if (m.length) miss.push([c, m]); });
+    html += `<div class="card"><div class="kv"><b>Conversations fully labelled</b>${rows.length - miss.length} of ${rows.length}</div></div>`;
+    if (miss.length) html += `<table class="t"><tr><th>conversation</th><th>missing modes</th></tr>${miss.slice(0, 60).map(([c, m]) => `<tr><td><a href="#" data-open="${c.id}">${esc(c.scenario_id)}</a></td><td class="mono small">${esc(m.join(', '))}</td></tr>`).join('')}</table>`;
+    html += '<h2>Modes: sample fractions (not prevalence)</h2><table class="t"><tr><th>mode</th><th>Fail</th><th>Pass</th><th>fraction of labelled</th></tr>' + ms.map(m => {
+      const r = S.labels[m.name] || [], f = r.filter(x => x.label === 1).length, p = r.filter(x => x.label === 0).length;
+      return `<tr><td class="mono">${esc(m.name)}</td><td>${f}</td><td>${p}</td><td>${f + p ? (100 * f / (f + p)).toFixed(0) + '%' : '-'}</td></tr>`;
+    }).join('') + '</table>';
+    const nb4 = ms.filter(m => m.first_seen_batch === 'b4_final').length;
+    html += `<div class="card" style="margin-top:12px"><div class="kv"><b>New modes first seen in the final 15</b>${nb4}</div></div>`;
+  }
+  page.innerHTML = html;
+  page.querySelectorAll('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); switchView('review'); openConv(a.dataset.open); });
+}
+
+boot();
+</script>
+</body>
+</html>
