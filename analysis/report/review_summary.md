@@ -99,7 +99,7 @@ I compared my six modes with the AgentErrorTaxonomy from "Where LLM Agents Fail 
 
 | My mode | Nearest AgentErrorTaxonomy type | Fit |
 |---|---|---|
-| `inference_from_incomplete_data` | Reflection: Outcome Misinterpretation | Close. Both read a tool result wrongly or beyond what it says. Mine is narrower: the data is missing or inconsistent and the agent does not say so (RESP-3). |
+| `inference_from_incomplete_data` | Reflection: Outcome Misinterpretation, and Memory: Hallucination | Partial, and it spans two types. When the agent reads a tool result beyond what it supports (a truncated list of 5 products, a product and order from different stores), it matches Outcome Misinterpretation. When it asserts data no tool provided (an item "in stock" with no stock data, sup-023), it matches Hallucination. My mode is defined by the missing or inconsistent data the agent does not flag (RESP-3), which covers both. |
 | `window_verdict_without_date` | Memory: Hallucination (False Memory) | Partial. Both fill a gap with an invented fact. Mine names the specific missing input (today's date), which is why it can be checked with a number. |
 | `ungrounded_offer_or_claim` | Memory: Hallucination (False Memory) | Partial. Both assert something nothing supports. Mine is limited to offers, promises and claims about what a human will do. |
 | `asks_for_known_info` | Memory: Retrieval Failure | Close. The information was in the session or one tool call away and the agent asked the user instead. |
