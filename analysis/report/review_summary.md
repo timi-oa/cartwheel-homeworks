@@ -118,7 +118,7 @@ Two observations from the comparison:
   meanings. That is why I named my modes after the observable behavior (a verdict without a date, an unbacked offer) and
   not after a cause such as "hallucination".
 
-## Pending
+## Not submitted
 
-- Video (5 minutes or less): not recorded yet.
+- Video (5 minutes or less): not recorded; I chose to skip it.
 - Part C (Raindrop Workshop) is optional and was skipped, so there is no `workshop_notes.md`.
